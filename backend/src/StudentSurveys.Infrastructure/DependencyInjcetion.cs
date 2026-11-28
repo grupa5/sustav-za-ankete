@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using StudentSuerverys.Application.Common.Interfaces;
 using StudentSurveys.Infrastructure.Authentication;
 using StudentSurveys.Infrastructure.Persistence;
+using StudentSurveys.Infrastructure.Persistence.Seeding;
 
 namespace StudentSurveys.Infrastructure;
 
@@ -32,6 +33,11 @@ public static class DependencyInjcetion
 
         services.AddSingleton<ITokenService, JwtTokenService>();
         services.AddSingleton<IPasswordService, PasswordService>();
+
+        services.AddOptions<SeedOptions>()
+            .Bind(configuration.GetSection(SeedOptions.SectionName));
+
+        services.AddScoped<DatabaseSeeder>();
 
         return services;
     }
