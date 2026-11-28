@@ -21,19 +21,6 @@ appsettings.*.local.json
 **/Properties/launchSettings.local.json
 secrets.json
 
-# ---------- .NET 10 ----------
-bin/
-obj/
-*.user
-*.suo
-*.rsuser
-TestResults/
-coverage/
-*.coverage
-*.trx
-/publish/
-**/out/
-
 # ---------- Node / React (Vite) ----------
 node_modules/
 dist/
@@ -52,9 +39,27 @@ pnpm-debug.log*
 !.vscode/extensions.json
 !.vscode/settings.json
 *.swp
-.DS_Store
 Thumbs.db
 desktop.ini
+
+# ---------- macOS ----------
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon[\r]
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
 
 # ---------- Docker / Podman ----------
 # compose.yaml i Dockerfile SE commitaju; lokalni override ne:

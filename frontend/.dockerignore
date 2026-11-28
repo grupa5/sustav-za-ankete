@@ -1,0 +1,28 @@
+# Ovisnosti i build izlazi (instaliraju se i buildaju unutar imagea)
+node_modules/
+dist/
+dist-ssr/
+.vite/
+coverage/
+
+# Logovi
+*.log
+npm-debug.log*
+
+# IDE i OS
+.idea/
+.vscode/
+.DS_Store
+
+# Git i Docker datoteke
+.git
+.gitignore
+.dockerignore
+Dockerfile*
+compose*.yaml
+docker-compose*.yml
+
+# Lokalne varijable (vrijednosti dolaze kao build argumenti iz compose.yaml)
+.env
+.env.*
+*.local
