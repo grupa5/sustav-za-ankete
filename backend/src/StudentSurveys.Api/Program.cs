@@ -17,8 +17,11 @@ if (app.Environment.IsDevelopment())
     await app.Services.ApplyMigrationsAsync();
 }
 
+app.UseExceptionHandler();
+
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
