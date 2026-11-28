@@ -1,0 +1,13 @@
+name: student-surveys
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Adresa API-ja kako je vidi PREGLEDNIK (ne kontejner), zato je localhost.
+        VITE_API_URL: ${VITE_API_URL:?Postavi VITE_API_URL u frontend/.env}
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
