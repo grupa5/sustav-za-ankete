@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using StudentSuerverys.Application.Common.Interfaces;
+using StudentSurveys.Infrastructure.Authentication;
 using StudentSurveys.Infrastructure.Persistence;
 
 namespace StudentSurveys.Infrastructure;
@@ -14,8 +15,8 @@ public static class DependencyInjcetion
         if (string.IsNullOrWhiteSpace(connectionString))
         {
             throw new InvalidOperationException(
-                "Connection string 'DefaultConnection' nije postavljen. " +
-                "Postavi ga u appsettings.Development.json ili kroz varijablu ConnectionStrings__DefaultConnection.");
+                "Connection string 'DefaultConnection' is not set. " +
+                "Set it in appsettings.Development.json or via the ConnectionStrings__DefaultConnection variable.");
         }
 
         services.AddDbContext<ApplicationDbContext>(options =>
@@ -23,6 +24,14 @@ public static class DependencyInjcetion
                 npgsql.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName)));
 
         services.AddScoped<IDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
+
+        services.AddOptions<JwtOptions>()
+            .Bind(configuration.GetSection(JwtOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddSingleton<ITokenService, JwtTokenService>();
+        services.AddSingleton<IPasswordService, PasswordService>();
 
         return services;
     }
