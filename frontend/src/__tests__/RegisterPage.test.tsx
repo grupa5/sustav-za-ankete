@@ -41,6 +41,7 @@ describe('Registration (SCRUM-514 / SCRUM-552)', () => {
 
     expect(await screen.findByRole('heading', { name: 'Prijava' })).toBeInTheDocument()
     expect(screen.getByText('Registracija je uspjela. Sada se možete prijaviti.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Email')).toHaveValue('ana@algebra.hr')
     expect(calls).toHaveLength(1)
     expect(calls[0].body).toEqual(validUser)
   })
