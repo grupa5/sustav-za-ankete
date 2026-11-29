@@ -23,6 +23,8 @@ app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 
+app.UseCors(DependencyInjcetion.FrontendCorsPolicy);
+
 app.UseAuthentication();
 app.UseAuthorization();
 
