@@ -18,6 +18,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tokenStorage.read() ? { status: 'loading', user: null, permissions: [] } : anonymous,
   )
 
+  // True right after the user logged out themselves (the login page shows a notice).
+  const [signedOut, setSignedOut] = useState(false)
+
   // A refresh token can be used only once (the API rotates it and treats reuse as theft),
   // so concurrent refreshes must share one request.
   const refreshInFlight = useRef<Promise<TokenResponse> | null>(null)
@@ -77,7 +80,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [loadCurrentUser, endSession],
   )
 
-  const value = useMemo<AuthContextValue>(() => ({ ...state, login }), [state, login])
+  const logout = useCallback(async () => {
+    const tokens = tokenStorage.read()
+    try {
+      if (tokens) await authApi.logout(tokens.refreshToken)
+    } catch {
+      // The local session ends anyway; the server-side session expires on its own.
+    } finally {
+      // ProtectedRoute now redirects to the login page, which shows the "logged out" notice.
+      endSession()
+      setSignedOut(true)
+    }
+  }, [endSession])
+
+  const value = useMemo<AuthContextValue>(
+    () => ({ ...state, signedOut: signedOut && state.status === 'anonymous', login, logout }),
+    [state, signedOut, login, logout],
+  )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

@@ -17,7 +17,7 @@ interface Errors {
 }
 
 export function LoginPage() {
-  const { login } = useAuth()
+  const { login, signedOut } = useAuth()
   const location = useLocation()
   const locationState = (location.state ?? {}) as LoginLocationState
 
@@ -74,6 +74,7 @@ export function LoginPage() {
         {locationState.registeredEmail && !formError && (
           <Alert kind="info">Registracija je uspjela. Sada se možete prijaviti.</Alert>
         )}
+        {signedOut && !formError && <Alert kind="info">Odjavljeni ste.</Alert>}
         {formError && <Alert kind="error">{formError}</Alert>}
 
         <FormField
