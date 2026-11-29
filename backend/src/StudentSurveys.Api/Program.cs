@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.OpenApi;
 using StudentSurveys.Api;
 using StudentSurveys.Infrastructure.Persistence;
+using StudentSurveys.Infrastructure.Persistence.Seeding;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +16,7 @@ app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
 if (app.Environment.IsDevelopment())
 {
     await app.Services.ApplyMigrationsAsync();
+    await app.Services.SeedDatabaseAsync();
 }
 
 app.UseExceptionHandler();

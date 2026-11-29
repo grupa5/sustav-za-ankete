@@ -27,6 +27,12 @@ services:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable"
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?Postavi JWT_SIGNING_KEY u backend/.env}
+      Seed__Admin__Email: ${SEED_ADMIN_EMAIL:-admin@algebra.hr}
+      Seed__Admin__Password: ${SEED_ADMIN_PASSWORD:-}
+      Seed__StudentAssociationMember__Email: ${SEED_MEMBER_EMAIL:-clan.udruge@algebra.hr}
+      Seed__StudentAssociationMember__Password: ${SEED_MEMBER_PASSWORD:-}
+      Seed__Student__Email: ${SEED_STUDENT_EMAIL:-student@algebra.hr}
+      Seed__Student__Password: ${SEED_STUDENT_PASSWORD:-}
     ports:
       - "${API_PORT:-8080}:8080"
     depends_on:

@@ -6,6 +6,10 @@ namespace StudentSurveys.IntegrationTests.TestSupport;
 
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    public const string SeedAdminPassword = "admin-test-1";
+    public const string SeedMemberPassword = "member-test-1";
+    public const string SeedStudentPassword = "student-test-1";
+
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:17-alpine")
         .WithDatabase("student_surveys_tests")
         .WithUsername("postgres")
@@ -23,6 +27,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:DefaultConnection", _database.GetConnectionString());
         builder.UseSetting("Jwt:SigningKey", "integration-test-signing-key-0123456789abcdef");
+        builder.UseSetting("Seed:Admin:Password", SeedAdminPassword);
+        builder.UseSetting("Seed:StudentAssociationMember:Password", SeedMemberPassword);
+        builder.UseSetting("Seed:Student:Password", SeedStudentPassword);
     }
 
     async Task IAsyncLifetime.DisposeAsync()
