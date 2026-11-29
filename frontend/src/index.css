@@ -1,0 +1,279 @@
+/* Base styles taken from the survey prototype (prototip/e-glasanje-modul2.html). */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f5f5f2;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #1a1a1a;
+}
+
+a {
+  color: #1a1a1a;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+p {
+  margin: 0;
+}
+
+/* ---------- Header ---------- */
+.hdr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 32px;
+  border-bottom: 1px solid #d6d6d1;
+  background: #fff;
+}
+
+.hdr-l {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.logo {
+  font-weight: 700;
+  font-size: 17px;
+  text-decoration: none;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 14px;
+  color: #55554f;
+}
+
+.av {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e4e4df;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 12px;
+  color: #1a1a1a;
+}
+
+/* ---------- Layout ---------- */
+main {
+  margin: 0 auto;
+  padding: 28px 24px 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.w480 {
+  max-width: 480px;
+  padding-top: 48px;
+}
+
+.w880 {
+  max-width: 880px;
+}
+
+.center {
+  min-height: 60vh;
+  align-items: center;
+  justify-content: center;
+}
+
+.center-text {
+  text-align: center;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #d6d6d1;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gap16 {
+  gap: 16px;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.muted {
+  color: #55554f;
+}
+
+.sm {
+  font-size: 13px;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid #c9c9c4;
+  background: #fff;
+  color: #1a1a1a;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn-p {
+  background: #1f1f1f;
+  border-color: #1f1f1f;
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn-sm {
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Form fields ---------- */
+.lbl {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.inp {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #c9c9c4;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 400;
+  color: #1a1a1a;
+  background: #fff;
+  width: 100%;
+}
+
+.inp.bad {
+  border-color: #a3261f;
+}
+
+.inp:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid #1e3f8f;
+  outline-offset: 2px;
+}
+
+/* ---------- Messages ---------- */
+.info {
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #e6ecfa;
+  border: 1px solid #c3d1f2;
+  color: #1e3f8f;
+  font-size: 14px;
+}
+
+.err {
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #fbeceb;
+  border: 1px solid #efc4c1;
+  color: #8a1f19;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.errt {
+  font-size: 13px;
+  color: #a3261f;
+}
+
+/* ---------- Definition list ---------- */
+.dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dl dt {
+  color: #55554f;
+}
+
+.dl dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .hdr {
+    padding: 12px 16px;
+  }
+
+  main {
+    padding: 20px 16px 120px;
+  }
+}

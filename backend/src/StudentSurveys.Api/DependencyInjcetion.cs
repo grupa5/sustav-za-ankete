@@ -3,6 +3,7 @@ using StudentSurveys.Api.Authentication;
 using StudentSurveys.Api.Authorization;
 using StudentSurveys.Api.ErrorHandling;
 using StudentSurveys.Infrastructure;
+using StudentSurveys.Api.Extensions;
 
 namespace StudentSurveys.Api;
 
@@ -20,6 +21,8 @@ public static class DependencyInjcetion
         services.AddExceptionHandler<GlobalExceptionHandler>();
 
         services.AddControllers();
+
+        services.AddFrontendCors(configuration);
 
         return services;
     }

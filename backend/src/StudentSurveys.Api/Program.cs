@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.OpenApi;
 using StudentSurveys.Api;
+using StudentSurveys.Api.Extensions;
 using StudentSurveys.Infrastructure.Persistence;
 using StudentSurveys.Infrastructure.Persistence.Seeding;
 
@@ -22,6 +23,8 @@ if (app.Environment.IsDevelopment())
 app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
+
+app.UseCors(CorsExtensions.FrontendCorsPolicy);
 
 app.UseAuthentication();
 app.UseAuthorization();
