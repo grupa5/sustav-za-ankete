@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using StudentSuerverys.Application.Surveys.Commands.CreateSurvey;
-using StudentSuerverys.Application.Surveys.Common;
+using StudentSuerverys.Application.Surveys.QuestionTypes;
 using StudentSurveys.Core.Constants;
 using StudentSurveys.Core.Enums;
 using StudentSurveys.Infrastructure.Persistence;
@@ -48,7 +48,7 @@ public class CreateSurveyTests(ApiFactory factory)
         var response = await _client.SendAsync(SurveyRequests.Post(SurveyRequests.Url, Command(), tokens.AccessToken));
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        var body = (await response.Content.ReadFromJsonAsync<SurveyResponse>())!;
+        var body = (await response.Content.ReadFromJsonAsync<CreateSurveyResponse>())!;
         Assert.Equal("Izbor predstavnika", body.Title);
         Assert.Equal(SurveyStatus.Active, body.Status);
         Assert.Equal(await factory.GetUserIdAsync(member.Email), body.OrganizerId);
@@ -89,7 +89,7 @@ public class CreateSurveyTests(ApiFactory factory)
     public async Task Survey_is_persisted_with_questions_and_options_in_order()
     {
         var response = await PostAsMemberAsync(Command());
-        var id = (await response.Content.ReadFromJsonAsync<SurveyResponse>())!.Id;
+        var id = (await response.Content.ReadFromJsonAsync<CreateSurveyResponse>())!.Id;
 
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -113,7 +113,7 @@ public class CreateSurveyTests(ApiFactory factory)
             description: new string('d', SurveyRules.DescriptionMaxLength)));
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        Assert.Equal(SurveyRules.MaxQuestions, (await response.Content.ReadFromJsonAsync<SurveyResponse>())!.Questions.Count);
+        Assert.Equal(SurveyRules.MaxQuestions, (await response.Content.ReadFromJsonAsync<CreateSurveyResponse>())!.Questions.Count);
     }
 
     [Theory]

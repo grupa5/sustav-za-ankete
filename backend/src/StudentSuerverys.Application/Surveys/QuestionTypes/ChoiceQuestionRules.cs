@@ -1,14 +1,8 @@
-using StudentSuerverys.Application.Surveys.Common;
 using StudentSurveys.Core.Constants;
 using StudentSurveys.Core.Enums;
 
 namespace StudentSuerverys.Application.Surveys.QuestionTypes;
 
-// SOLID – L (Liskov Substitution): zajednička bazna klasa za pitanja s ponuđenim odgovorima.
-// SingleChoiceRules i MultipleChoiceRules NE mijenjaju njezino ponašanje – samo kažu koji
-// tip pokrivaju. Zato se svaka podklasa može koristiti svugdje gdje se očekuje
-// ChoiceQuestionRules (ili IQuestionTypeRules) i program radi jednako ispravno.
-// (Suprotno od primjera Kvadrat/Pravokutnik s predavanja: podklasa ne pooštrava pravila.)
 public abstract class ChoiceQuestionRules : IQuestionTypeRules
 {
     public abstract QuestionType Type { get; }

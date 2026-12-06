@@ -31,11 +31,6 @@ const savedMessages: Record<SurveyStatus, (title: string) => string> = {
   Active: (title) => `Anketa „${title}” je objavljena.`,
 }
 
-// SOLID – S (Single Responsibility): stranica samo drži stanje obrasca, prikazuje ga i reagira na
-// klikove. Pravila i pretvorbu radi surveyDraft.ts, editore postavki daju definicije tipova
-// (questionTypes.tsx), a poziv API-ja surveysApi.
-// SOLID – O (Open/Closed): gumbi za dodavanje i izbornik tipova grade se iz popisa definicija –
-// novi tip pitanja se ovdje pojavi sam, bez izmjene stranice.
 export function CreateSurveyPage() {
   const { authorizedRequest } = useAuth()
   const formRef = useRef<HTMLFormElement>(null)
@@ -48,13 +43,11 @@ export function CreateSurveyPage() {
   const [failedSubmits, setFailedSubmits] = useState(0)
   const [focusQuestionKey, setFocusQuestionKey] = useState<string | null>(null)
 
-  // After a failed submit, move focus to the first invalid field (or the question list error).
   useEffect(() => {
     if (failedSubmits === 0) return
     formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], .survey-focus')?.focus()
   }, [failedSubmits])
 
-  // A new or duplicated question gets focus so the organizer can type right away.
   useEffect(() => {
     if (!focusQuestionKey) return
     document.getElementById(`question-${focusQuestionKey}-text`)?.focus()

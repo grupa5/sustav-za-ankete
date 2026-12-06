@@ -1,6 +1,5 @@
 using FluentValidation.Results;
 using StudentSuerverys.Application.Surveys.Commands.CreateSurvey;
-using StudentSuerverys.Application.Surveys.Common;
 using StudentSuerverys.Application.Surveys.QuestionTypes;
 using StudentSurveys.Core.Constants;
 using StudentSurveys.Core.Enums;
@@ -132,9 +131,6 @@ public class CreateSurveyCommandValidatorTests
         AssertFailsOn(result, "Questions[0].Type");
     }
 
-    // SOLID – D (Dependency Inversion) – dokaz testom: validator ne stvara pravila sam nego ih dobiva
-    // kroz IQuestionTypeRulesProvider, pa mu možemo podmetnuti LAŽNO pravilo. Validator mora prenijeti
-    // točno ono što pravilo vrati – bez ikakvog znanja o tome o kojem se tipu radi.
     [Fact]
     public void Validator_reports_whatever_the_injected_rule_returns()
     {

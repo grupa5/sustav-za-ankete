@@ -1,18 +1,18 @@
 using StudentSurveys.Core.Entities;
 using StudentSurveys.Core.Enums;
 
-namespace StudentSuerverys.Application.Surveys.Common;
+namespace StudentSuerverys.Application.Surveys.Commands.CreateSurvey;
 
-public sealed record SurveyResponse(
+public sealed record CreateSurveyResponse(
     Guid Id,
     string Title,
     string? Description,
     SurveyStatus Status,
     Guid OrganizerId,
     DateTime CreatedAt,
-    IReadOnlyList<QuestionResponse> Questions)
+    IReadOnlyList<CreateSurveyQuestionResponse> Questions)
 {
-    public static SurveyResponse FromEntity(Survey survey) => new(
+    public static CreateSurveyResponse FromEntity(Survey survey) => new(
         survey.Id,
         survey.Title,
         survey.Description,
@@ -21,11 +21,11 @@ public sealed record SurveyResponse(
         survey.CreatedAt,
         survey.Questions
             .OrderBy(q => q.Order)
-            .Select(QuestionResponse.FromEntity)
+            .Select(CreateSurveyQuestionResponse.FromEntity)
             .ToList());
 }
 
-public sealed record QuestionResponse(
+public sealed record CreateSurveyQuestionResponse(
     Guid Id,
     int Order,
     string Text,
@@ -34,7 +34,7 @@ public sealed record QuestionResponse(
     int? ScaleMax,
     IReadOnlyList<string> Options)
 {
-    public static QuestionResponse FromEntity(Question question) => new(
+    public static CreateSurveyQuestionResponse FromEntity(Question question) => new(
         question.Id,
         question.Order,
         question.Text,

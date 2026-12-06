@@ -327,7 +327,6 @@ main {
   }
 }
 
-/* ---------- Survey form (SCRUM-522) – classes from the prototype, prefixed survey- ---------- */
 .survey-row {
   display: flex;
   align-items: center;

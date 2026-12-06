@@ -3,10 +3,6 @@ import type { CreateSurveyRequest, QuestionType, SurveyStatus } from '../api/sur
 import { questionTypes, type QuestionDraft, type QuestionTypeDefinition } from './questionTypes'
 import { surveyRules } from './surveyRules'
 
-// SOLID – S (Single Responsibility): ovdje je samo logika obrasca ankete – rad s popisom pitanja,
-// provjera i pretvorba u zahtjev za API. Nema JSX-a ni poziva API-ja, pa se može testirati bez
-// renderiranja stranice, a stranica (CreateSurveyPage) se bavi samo prikazom i događajima.
-
 export interface SurveyDraft {
   title: string
   description: string
@@ -22,7 +18,6 @@ export interface SurveyFormErrors {
   title?: string
   description?: string
   questions?: string
-  /** Keyed by QuestionDraft.key. */
   byQuestion: Record<string, QuestionErrors>
 }
 
@@ -71,10 +66,6 @@ export function changeQuestionType(
   return { ...question, type, ...definitions[type].initialSettings(question) }
 }
 
-// SOLID – D (Dependency Inversion): provjera ovisi o apstrakciji "definicije tipova" koju dobiva
-// kao parametar (zadano: questionTypes). Ne zna za ChoiceOptionsEditor ni za pravila pojedinog
-// tipa – u testu joj se može dati lažna definicija.
-// SOLID – O (Open/Closed): nema switch-a po tipu – pravila postavki daje definicija tipa.
 export function validateSurvey(
   draft: SurveyDraft,
   status: SurveyStatus,
@@ -132,7 +123,6 @@ export function toCreateRequest(draft: SurveyDraft, status: SurveyStatus): Creat
 
 const questionErrorKey = /^questions\[(\d+)\]\.(\w+)$/
 
-/** Maps API validation errors (e.g. "questions[2].ScaleMax") onto the form. */
 export function fromServerErrors(fieldErrors: FieldErrors, questions: QuestionDraft[]): SurveyFormErrors {
   const errors: SurveyFormErrors = { byQuestion: {} }
 

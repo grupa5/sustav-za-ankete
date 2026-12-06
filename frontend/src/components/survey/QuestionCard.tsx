@@ -8,7 +8,6 @@ interface QuestionCardProps {
   question: QuestionDraft
   number: number
   total: number
-  /** Definition of this question's type – the card never looks at the type itself. */
   definition: QuestionTypeDefinition
   typeOptions: QuestionTypeDefinition[]
   errors?: QuestionErrors
@@ -21,11 +20,6 @@ interface QuestionCardProps {
   onRemove: () => void
 }
 
-// SOLID – D (Dependency Inversion): kartica ne uvozi ChoiceOptionsEditor ni RatingScaleEditor.
-// Ovisi samo o apstrakciji QuestionTypeDefinition koju dobije kroz props i od nje traži editor
-// postavki – zato novi tip pitanja ne traži nikakvu izmjenu kartice.
-// SOLID – S (Single Responsibility): kartica prikazuje jedno pitanje i javlja što je korisnik
-// napravio; sama ne mijenja popis pitanja ni ne provjerava pravila.
 export function QuestionCard({
   question,
   number,

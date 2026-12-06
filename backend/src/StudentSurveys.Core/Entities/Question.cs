@@ -5,10 +5,6 @@ using StudentSurveys.Core.Exceptions;
 
 namespace StudentSurveys.Core.Entities;
 
-// SOLID – S (Single Responsibility): entitet čuva samo pravila koja vrijede za SVAKO pitanje
-// (redni broj, duljina teksta, broj i duljina opcija). Pravila koja ovise o tipu pitanja
-// (npr. "ocjena mora imati skalu") nisu ovdje nego u zasebnim klasama IQuestionTypeRules
-// u Application sloju – zato se ova klasa ne mijenja kad se doda novi tip pitanja.
 public class Question : BaseEntity
 {
     private readonly List<QuestionOption> _options = [];

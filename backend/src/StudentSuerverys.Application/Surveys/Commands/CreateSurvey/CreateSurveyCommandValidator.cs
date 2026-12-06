@@ -1,14 +1,9 @@
 using FluentValidation;
-using StudentSuerverys.Application.Surveys.Common;
 using StudentSuerverys.Application.Surveys.QuestionTypes;
 using StudentSurveys.Core.Constants;
 
 namespace StudentSuerverys.Application.Surveys.Commands.CreateSurvey;
 
-// SOLID – S (Single Responsibility): validator provjerava samo OBLIK zahtjeva (duljine,
-// broj pitanja, dopuštene vrijednosti). Ne sprema ništa i ne zna tko je korisnik.
-// SOLID – D (Dependency Inversion): pravila po tipu pitanja dobiva kroz apstrakciju
-// IQuestionTypeRulesProvider (konstruktor, DI) – ne stvara sam "new RatingQuestionRules()".
 public sealed class CreateSurveyCommandValidator : AbstractValidator<CreateSurveyCommand>
 {
     public CreateSurveyCommandValidator(IQuestionTypeRulesProvider rulesProvider)
@@ -44,15 +39,12 @@ public sealed class QuestionInputValidator : AbstractValidator<QuestionInput>
         RuleFor(q => q.Type)
             .IsInEnum();
 
-        // SOLID – O (Open/Closed): ovdje NEMA switch-a po tipu pitanja. Validator samo pita
-        // providera za pravila danog tipa i prenosi njihove povrede – novi tip ne mijenja ovaj kod.
-        // SOLID – L (Liskov Substitution): s bilo kojom implementacijom postupa se jednako.
         RuleFor(q => q)
             .Custom((question, context) =>
             {
                 if (!Enum.IsDefined(question.Type))
                 {
-                    return; // already reported by the IsInEnum rule above
+                    return;
                 }
 
                 var rules = rulesProvider.Find(question.Type);

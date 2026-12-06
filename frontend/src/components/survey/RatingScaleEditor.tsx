@@ -6,8 +6,6 @@ interface RatingScaleEditorProps {
   onChange: (scaleMax: number) => void
 }
 
-// SOLID – S (Single Responsibility): komponenta samo bira skalu ocjene (1–5, 1–7 ili 1–10).
-// SOLID – I (Interface Segregation): dobiva samo vrijednost skale – ništa o opcijama ni tekstu pitanja.
 export function RatingScaleEditor({ idPrefix, value, onChange }: RatingScaleEditorProps) {
   return (
     <fieldset className="survey-fieldset col">

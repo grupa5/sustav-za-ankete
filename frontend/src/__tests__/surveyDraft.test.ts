@@ -110,9 +110,6 @@ describe('surveyDraft (SCRUM-574)', () => {
     })
   })
 
-  // SOLID – L (Liskov Substitution) – dokaz testom: svaka definicija tipa poštuje isti ugovor –
-  // validateSettings nikad ne baca iznimku i vraća string ili null, a initialSettings daje ispravan
-  // početni oblik. Novi tip koji to prekrši pada ovdje.
   describe.each(questionTypeList)('definition $label', (definition) => {
     const awkward: Partial<QuestionDraft>[] = [
       { options: [] },
@@ -137,8 +134,6 @@ describe('surveyDraft (SCRUM-574)', () => {
     })
   })
 
-  // SOLID – D (Dependency Inversion) – dokaz testom: validateSurvey dobiva definicije tipova kao
-  // parametar, pa mu podmećemo lažnu definiciju i on prenosi točno njezinu poruku.
   it('validateSurvey reports whatever the injected definition returns', () => {
     const fake: QuestionTypeDefinition = { ...questionTypes.Text, validateSettings: () => 'Lažno pravilo kaže ne.' }
     const definitions = { ...questionTypes, Text: fake }

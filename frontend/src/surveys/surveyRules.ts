@@ -1,5 +1,3 @@
-// Client-side limits mirror the backend (StudentSurveys.Core/Constants/SurveyRules.cs).
-// The backend stays the source of truth; these only give faster feedback in Croatian.
 export const surveyRules = {
   titleMaxLength: 200,
   descriptionMaxLength: 1000,

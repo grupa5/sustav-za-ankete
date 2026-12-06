@@ -1,12 +1,9 @@
-using StudentSuerverys.Application.Surveys.Common;
+using StudentSuerverys.Application.Surveys.Commands.CreateSurvey;
 using StudentSuerverys.Application.Surveys.QuestionTypes;
 using StudentSurveys.Core.Enums;
 
 namespace StudentSurveys.UnitTests.Application.Surveys;
 
-// SOLID – L (Liskov Substitution) – dokaz testom: ISTI skup testova prolazi za SVAKU implementaciju
-// IQuestionTypeRules. Ako netko doda novi tip koji baca iznimku umjesto da vrati povredu, ili koji
-// mijenja ulazno pitanje, ovi testovi padnu za njega – a validator se na taj ugovor oslanja.
 public class QuestionTypeRulesContractTests
 {
     public static TheoryData<IQuestionTypeRules> AllRules() =>
@@ -17,7 +14,6 @@ public class QuestionTypeRulesContractTests
         new RatingQuestionRules(),
     ];
 
-    // Inputs that are wrong for at least one type – no implementation may throw on any of them.
     public static IEnumerable<QuestionInput> AwkwardInputs(QuestionType type) =>
     [
         new("Q", type, false, null, null),
@@ -68,7 +64,7 @@ public class QuestionTypeRulesContractTests
     [MemberData(nameof(AllRules))]
     public void Accepts_a_valid_question_of_its_own_type(IQuestionTypeRules rules)
     {
-        var valid = rules.Type switch // test data only – the production code has no such switch
+        var valid = rules.Type switch
         {
             QuestionType.SingleChoice or QuestionType.MultipleChoice => new QuestionInput("Q", rules.Type, true, ["A", "B"], null),
             QuestionType.Rating => new QuestionInput("Q", rules.Type, true, null, 5),

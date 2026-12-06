@@ -7,8 +7,6 @@ using StudentSurveys.UnitTests.TestSupport;
 
 namespace StudentSurveys.UnitTests.Application.Surveys;
 
-// SOLID – D (Dependency Inversion) – dokaz testom: handler ovisi samo o IDbContext i ICurrentUser,
-// pa ga testiramo s InMemory bazom i FakeCurrentUser – bez PostgreSQL-a, HTTP-a i JWT-a.
 public class CreateSurveyCommandHandlerTests : IDisposable
 {
     private readonly HandlerTestContext _context = new();

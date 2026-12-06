@@ -4,7 +4,6 @@ import { ChoiceOptionsEditor } from '../components/survey/ChoiceOptionsEditor'
 import { RatingScaleEditor } from '../components/survey/RatingScaleEditor'
 import { surveyRules } from './surveyRules'
 
-/** A question while it is being edited in the form (`key` only identifies it in React). */
 export interface QuestionDraft {
   key: string
   text: string
@@ -16,16 +15,6 @@ export interface QuestionDraft {
 
 type Settings = Pick<QuestionDraft, 'options' | 'scaleMax'>
 
-// SOLID – I (Interface Segregation): definicija tipa sadrži samo ono što forma za KREIRANJE
-// treba (naziv, početne postavke, provjera, editor postavki). Prikaz za glasanje i rezultati
-// nisu ovdje – dobit će svoja mala sučelja kad dođu te priče.
-//
-// SOLID – L (Liskov Substitution) – ugovor koji poštuje svaka definicija:
-//   * validateSettings vraća poruku ili null i NIKAD ne baca iznimku;
-//   * renderSettings vraća editor ili null (tip bez postavki) – nikad ne baca iznimku;
-//     poruku greške prikazuje kartica pitanja, editor samo označi polja (errorId);
-//   * initialSettings uvijek vraća ispravan početni oblik za taj tip.
-// Zato stranica i QuestionCard rade s bilo kojim tipom na isti način.
 export interface QuestionTypeDefinition {
   type: QuestionType
   label: string
@@ -34,7 +23,6 @@ export interface QuestionTypeDefinition {
   renderSettings: (
     question: QuestionDraft,
     onChange: (patch: Partial<QuestionDraft>) => void,
-    /** Id of the settings error message shown by the card, or null when the settings are valid. */
     errorId: string | null,
   ) => ReactNode
 }
@@ -50,7 +38,6 @@ function validateChoiceOptions(question: QuestionDraft): string | null {
   return null
 }
 
-// Both choice types share the same settings; switching between them keeps the options already typed.
 function choiceDefinition(type: QuestionType, label: string, multiple: boolean): QuestionTypeDefinition {
   return {
     type,
@@ -96,9 +83,6 @@ const ratingDefinition: QuestionTypeDefinition = {
   ),
 }
 
-// SOLID – O (Open/Closed): ovo je JEDINO mjesto koje zna koji tipovi pitanja postoje.
-// Novi tip (npr. "Da/Ne") = nova definicija i jedan redak ovdje; stranica, kartica pitanja
-// i postojeći editori se ne mijenjaju (nema switch-a po tipu nigdje drugdje).
 export const questionTypes: Record<QuestionType, QuestionTypeDefinition> = {
   SingleChoice: choiceDefinition('SingleChoice', 'Jednostruki izbor', false),
   MultipleChoice: choiceDefinition('MultipleChoice', 'Višestruki izbor', true),

@@ -1,6 +1,5 @@
 import { apiRequest } from './client'
 
-// Mirrors StudentSurveys.Core/Enums (serialized as strings by the API).
 export type SurveyStatus = 'Draft' | 'Template' | 'Active'
 export type QuestionType = 'SingleChoice' | 'MultipleChoice' | 'Text' | 'Rating'
 
@@ -34,7 +33,6 @@ export interface SurveyResponse {
   questions: QuestionResponse[]
 }
 
-/** Policy name from StudentSurveys.Api/Authorization/Policies.cs (CreateSurveys). */
 export const createSurveysPermission = 'surveys.create'
 
 export const surveysApi = {

@@ -3,14 +3,10 @@ import { surveyRules } from '../../surveys/surveyRules'
 interface ChoiceOptionsEditorProps {
   options: string[]
   multiple: boolean
-  /** Id of the error message shown by the question card, or null when the options are valid. */
   errorId: string | null
   onChange: (options: string[]) => void
 }
 
-// SOLID – S (Single Responsibility): komponenta samo uređuje popis opcija (dodaj, promijeni, obriši).
-// SOLID – I (Interface Segregation): dobiva samo opcije i povratni poziv za njih – ne cijelo
-// pitanje ni skalu, koje joj ne trebaju. Zato je ne treba mijenjati kad pitanje dobije novo polje.
 export function ChoiceOptionsEditor({ options, multiple, errorId, onChange }: ChoiceOptionsEditorProps) {
   const canAdd = options.length < surveyRules.maxChoiceOptions
   const canRemove = options.length > surveyRules.minChoiceOptions

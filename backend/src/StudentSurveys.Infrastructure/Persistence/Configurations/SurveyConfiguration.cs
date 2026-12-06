@@ -28,7 +28,6 @@ public class SurveyConfiguration : BaseEntityConfiguration<Survey>
         builder.Property(s => s.OrganizerId).IsRequired();
         builder.HasIndex(s => s.OrganizerId);
 
-        // A user who organised surveys cannot be deleted by accident.
         builder.HasOne<User>()
             .WithMany()
             .HasForeignKey(s => s.OrganizerId)

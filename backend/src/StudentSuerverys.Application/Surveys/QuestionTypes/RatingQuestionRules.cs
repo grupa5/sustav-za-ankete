@@ -1,11 +1,8 @@
-using StudentSuerverys.Application.Surveys.Common;
 using StudentSurveys.Core.Constants;
 using StudentSurveys.Core.Enums;
 
 namespace StudentSuerverys.Application.Surveys.QuestionTypes;
 
-// SOLID – S (Single Responsibility): klasa zna samo pravila ocjenskog pitanja (skala 1–5, 1–7 ili 1–10).
-// SOLID – L (Liskov Substitution): poštuje isti ugovor kao ostala pravila – povrede vraća, ne baca ih.
 public sealed class RatingQuestionRules : IQuestionTypeRules
 {
     public QuestionType Type => QuestionType.Rating;

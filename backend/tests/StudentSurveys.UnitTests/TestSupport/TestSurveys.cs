@@ -1,5 +1,5 @@
 using StudentSuerverys.Application.Surveys.Commands.CreateSurvey;
-using StudentSuerverys.Application.Surveys.Common;
+using StudentSuerverys.Application.Surveys.QuestionTypes;
 using StudentSurveys.Core.Entities;
 using StudentSurveys.Core.Enums;
 
@@ -19,7 +19,6 @@ public static class TestSurveys
     public static QuestionInput Rating(int? scaleMax = 5) =>
         new("Koliko ste zadovoljni?", QuestionType.Rating, true, null, scaleMax);
 
-    /** One valid question of every type. */
     public static IReadOnlyList<QuestionInput> OneOfEachType() =>
         [SingleChoice(), MultipleChoice(), Text(), Rating()];
 

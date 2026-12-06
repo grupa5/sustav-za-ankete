@@ -1,6 +1,6 @@
 using StudentSurveys.Core.Enums;
 
-namespace StudentSuerverys.Application.Surveys.Common;
+namespace StudentSuerverys.Application.Surveys.QuestionTypes;
 
 public sealed record QuestionInput(
     string Text,

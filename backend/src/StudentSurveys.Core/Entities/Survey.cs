@@ -5,9 +5,6 @@ using StudentSurveys.Core.Exceptions;
 
 namespace StudentSurveys.Core.Entities;
 
-// SOLID – S (Single Responsibility): Survey zna samo pravila same ankete (naslov, opis,
-// najviše 20 pitanja, aktivna anketa mora imati pitanje). Ne zna ništa o HTTP-u, bazi ni
-// validaciji pojedinih tipova pitanja – jedini razlog za promjenu su pravila ankete.
 public class Survey : BaseEntity
 {
     private readonly List<Question> _questions = [];

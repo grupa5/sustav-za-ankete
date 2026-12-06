@@ -1,4 +1,4 @@
-using StudentSuerverys.Application.Surveys.Common;
+using StudentSuerverys.Application.Surveys.Commands.CreateSurvey;
 using StudentSuerverys.Application.Surveys.QuestionTypes;
 using StudentSurveys.Core.Enums;
 using StudentSurveys.UnitTests.TestSupport;
