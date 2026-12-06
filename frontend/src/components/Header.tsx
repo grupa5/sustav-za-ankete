@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import { createSurveysPermission } from '../api/surveys'
 import { permissions, roleLabels } from '../api/users'
 import { useAuth } from '../auth/useAuth'
 
@@ -27,6 +28,7 @@ export function Header() {
             </NavLink>
             {granted.includes(permissions.editOwnProfile) && <NavLink to="/profile">Moj profil</NavLink>}
             {granted.includes(permissions.manageUserRoles) && <NavLink to="/users">Korisnici</NavLink>}
+            {granted.includes(createSurveysPermission) && <NavLink to="/surveys/new">Nova anketa</NavLink>}
           </nav>
         )}
       </div>

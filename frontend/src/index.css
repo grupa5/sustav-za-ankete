@@ -326,3 +326,168 @@ main {
     padding: 20px 16px 120px;
   }
 }
+
+.survey-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.survey-row.sb {
+  justify-content: space-between;
+}
+
+.survey-row.wrap {
+  flex-wrap: wrap;
+}
+
+.survey-ta {
+  min-height: auto;
+  padding: 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.survey-q {
+  gap: 14px;
+}
+
+.survey-qh {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.survey-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.survey-grid > .col {
+  flex: 1 1 200px;
+}
+
+.survey-grid > .survey-grow {
+  flex: 2 1 320px;
+  min-width: 0;
+}
+
+.survey-fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.survey-fieldset legend {
+  padding: 0;
+  margin-bottom: 8px;
+}
+
+.survey-marker {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #8a8a84;
+  border-radius: 50%;
+  flex: none;
+}
+
+.survey-marker.sq {
+  border-radius: 3px;
+}
+
+.survey-ib {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid #d6d6d1;
+  border-radius: 6px;
+  background: #fff;
+  color: #3a3a36;
+  cursor: pointer;
+  font-size: 13px;
+  flex: none;
+}
+
+.survey-ib:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.survey-ib.del {
+  border-color: #efc4c1;
+  color: #8a1f19;
+}
+
+.survey-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.survey-chk input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.survey-btn-dash {
+  border-style: dashed;
+  border-color: #8a8a84;
+  background: transparent;
+  color: #3a3a36;
+}
+
+.survey-empty {
+  min-height: 72px;
+  padding: 12px;
+  border: 1px dashed #c9c9c4;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #55554f;
+}
+
+.survey-add {
+  gap: 12px;
+}
+
+.survey-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 0 -24px;
+  background: #fff;
+  border-top: 1px solid #d6d6d1;
+}
+
+.survey-bar > div {
+  padding: 14px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.survey-ib:focus-visible,
+.survey-ta:focus-visible {
+  outline: 2px solid #1e3f8f;
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .survey-bar {
+    margin: 0 -16px;
+  }
+
+  .survey-bar > div {
+    padding: 12px 16px;
+  }
+
+  .survey-bar .btn {
+    flex: 1 1 100%;
+  }
+}
