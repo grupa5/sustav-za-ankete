@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using StudentSuerverys.Application.Auth.Common;
 using StudentSuerverys.Application.Common.Behaviors;
 using StudentSuerverys.Application.Surveys;
+using StudentSuerverys.Application.Password;
 
 namespace StudentSuerverys.Application;
 
@@ -20,6 +21,7 @@ public static class DependencyInjcetion
         services.AddValidatorsFromAssembly(typeof(DependencyInjcetion).Assembly);
 
         services.AddScoped<AuthTokenIssuer>();
+        services.AddPasswordPolicy();
         services.AddSingleton(TimeProvider.System);
 
         services.AddSurveys();
