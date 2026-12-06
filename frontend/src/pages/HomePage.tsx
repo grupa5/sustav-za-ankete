@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { roleLabels } from '../api/users'
 import { useAuth } from '../auth/useAuth'
 import { Header } from '../components/Header'
@@ -38,6 +39,9 @@ export function HomePage() {
               <dd>{roleLabels[user.role] ?? user.role}</dd>
             </div>
           </dl>
+          <p className="sm">
+            <Link to="/profile">Uredi osobne podatke</Link>
+          </p>
         </section>
         <p className="sm muted">Ankete stižu u sljedećem sprintu.</p>
       </main>

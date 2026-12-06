@@ -2,6 +2,9 @@ using Mediator;
 using Microsoft.AspNetCore.Mvc;
 using StudentSurveys.Api.Authorization;
 using StudentSurveys.Api.Common;
+using StudentSuerverys.Application.Users.Commands.ChangeUserRole;
+using StudentSuerverys.Application.Users.Commands.UpdateCurrentUser;
+using StudentSuerverys.Application.Users.Common;
 using StudentSuerverys.Application.Users.Queries.GetCurrentUser;
 using StudentSuerverys.Application.Users.Queries.GetUsers;
 
@@ -22,6 +25,18 @@ public sealed class UsersController(ISender sender) : ControllerBase
         return result.ToActionResult(this, Ok);
     }
 
+    [HttpPut("me")]
+    [HasPermission(Policies.EditOwnProfile)]
+    [ProducesResponseType<UserResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> UpdateCurrentUser(UpdateCurrentUserCommand command, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(command, cancellationToken);
+        return result.ToActionResult(this, Ok);
+    }
+
     [HttpGet]
     [HasPermission(Policies.ViewUsers)]
     [ProducesResponseType<GetUsersResponse>(StatusCodes.Status200OK)]
@@ -30,6 +45,19 @@ public sealed class UsersController(ISender sender) : ControllerBase
     public async Task<IActionResult> GetUsers(CancellationToken cancellationToken)
     {
         var result = await sender.Send(new GetUsersQuery(), cancellationToken);
+        return result.ToActionResult(this, Ok);
+    }
+
+    [HttpPut("{id:guid}/role")]
+    [HasPermission(Policies.ManageUserRoles)]
+    [ProducesResponseType<UserResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ChangeRole(Guid id, ChangeUserRoleRequest request, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(request.ToCommand(id), cancellationToken);
         return result.ToActionResult(this, Ok);
     }
 }

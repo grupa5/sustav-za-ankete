@@ -163,4 +163,25 @@ public class UserTests
 
         Assert.Throws<DomainException>(() => user.ChangeName(" ", "Anić"));
     }
+
+    [Fact]
+    public void ChangeUsername_trims_value()
+    {
+        var user = TestUsers.Student();
+
+        user.ChangeUsername("  ana.nova ");
+
+        Assert.Equal("ana.nova", user.Username);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("an")]
+    [InlineData("ana anic")]
+    public void ChangeUsername_with_invalid_value_throws(string username)
+    {
+        var user = TestUsers.Student();
+
+        Assert.Throws<DomainException>(() => user.ChangeUsername(username));
+    }
 }

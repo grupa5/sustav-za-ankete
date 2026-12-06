@@ -3,6 +3,7 @@ namespace StudentSurveys.Api.Authorization;
 public static class Policies
 {
     public const string ViewOwnProfile = "profile.view-own";
+    public const string EditOwnProfile = "profile.edit-own";
 
     public const string ViewUsers = "users.view";
     public const string ManageUserRoles = "users.manage-roles";

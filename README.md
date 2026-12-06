@@ -255,10 +255,13 @@ Sve greške vraćaju se kao ProblemDetails: `title` (poruka na hrvatskom) i `cod
 | POST | `/api/auth/refresh` | `refreshToken` | `200` novi tokeni · `401` |
 | POST | `/api/auth/logout` | `refreshToken` | `204` |
 | GET | `/api/users/me` | – (Bearer token) | `200` korisnik i dozvole · `401` |
+| PUT | `/api/users/me` | `firstName, lastName, username` (Bearer token) | `200` korisnik · `400` · `401` · `409` korisničko ime zauzeto |
 | GET | `/api/users` | – (Bearer token, Admin) | `200` · `401` · `403` |
+| PUT | `/api/users/{id}/role` | `role` (Bearer token, Admin) | `200` korisnik · `400` nepoznata uloga ili korisnik bez JMBAG-a · `401` · `403` (i za vlastitu ulogu) · `404` |
 
 Pravila: lozinka 5–128 znakova, korisničko ime 3–50 znakova (slova, brojke, `. _ -`), JMBAG točno 10 znamenki, email jedinstven (velika i mala slova se ne razlikuju).
-Uloge: `Student`, `StudentAssociationMember`, `Admin`.
+Uloge: `Student`, `StudentAssociationMember`, `Admin`. Nova uloga vrijedi od sljedećeg access tokena (prijava ili refresh, najkasnije za 15 min). Admin ne može promijeniti vlastitu ulogu, a korisnik bez JMBAG-a može biti samo admin.
+Na profilu se mijenjaju samo ime, prezime i korisničko ime. Email i JMBAG su fiksni.
 
 ## 11. Česti problemi
 

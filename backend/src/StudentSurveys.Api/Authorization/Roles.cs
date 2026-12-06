@@ -10,6 +10,7 @@ public static class Roles
         new Dictionary<string, UserRole[]>
         {
             [Policies.ViewOwnProfile] = AllRoles,
+            [Policies.EditOwnProfile] = AllRoles,
 
             [Policies.ViewUsers] = [UserRole.Admin],
             [Policies.ManageUserRoles] = [UserRole.Admin],

@@ -29,3 +29,10 @@ export function PublicOnlyRoute() {
   if (status === 'authenticated') return <Navigate to={from ?? '/'} replace />
   return <Outlet />
 }
+
+/** Pages that need a permission (e.g. the admin user list); others are sent to the home page. */
+export function PermissionRoute({ permission }: { permission: string }) {
+  const { permissions } = useAuth()
+  if (!permissions.includes(permission)) return <Navigate to="/" replace />
+  return <Outlet />
+}

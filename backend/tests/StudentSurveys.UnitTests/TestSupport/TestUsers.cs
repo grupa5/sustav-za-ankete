@@ -14,6 +14,6 @@ public static class TestUsers
         string passwordHash = FakePasswordService.Prefix + Password) =>
         User.CreateStudent(email, username, "Ana", "Anić", jmbag, passwordHash);
 
-    public static User Admin() =>
-        User.Create("admin@algebra.hr", "admin", "Ad", "Min", null, FakePasswordService.Prefix + Password, UserRole.Admin);
+    public static User Admin(string email = "admin@algebra.hr", string username = "admin") =>
+        User.Create(email, username, "Ad", "Min", null, FakePasswordService.Prefix + Password, UserRole.Admin);
 }

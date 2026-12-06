@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { roleLabels } from '../api/users'
+import { Link, NavLink } from 'react-router-dom'
+import { permissions, roleLabels } from '../api/users'
 import { useAuth } from '../auth/useAuth'
 
 export function Header() {
-  const { user, logout } = useAuth()
+  const { user, permissions: granted, logout } = useAuth()
   const [loggingOut, setLoggingOut] = useState(false)
 
   async function handleLogout() {
@@ -20,6 +20,15 @@ export function Header() {
         <Link to="/" className="logo">
           e-Glasanje
         </Link>
+        {user && (
+          <nav className="nav" aria-label="Glavna navigacija">
+            <NavLink to="/" end>
+              Početna
+            </NavLink>
+            {granted.includes(permissions.editOwnProfile) && <NavLink to="/profile">Moj profil</NavLink>}
+            {granted.includes(permissions.manageUserRoles) && <NavLink to="/users">Korisnici</NavLink>}
+          </nav>
+        )}
       </div>
       {user && (
         <div className="user">

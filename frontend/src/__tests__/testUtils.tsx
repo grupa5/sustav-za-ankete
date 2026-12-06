@@ -81,7 +81,7 @@ export const student = {
     isActive: true,
     createdAt: '2026-11-29T12:00:00Z',
   },
-  permissions: ['profile.view-own', 'surveys.view', 'surveys.view-results', 'surveys.vote'],
+  permissions: ['profile.edit-own', 'profile.view-own', 'surveys.view', 'surveys.view-results', 'surveys.vote'],
 }
 
 export function signInBeforeRender() {
@@ -89,4 +89,19 @@ export function signInBeforeRender() {
     'student-surveys.tokens',
     JSON.stringify({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken }),
   )
+}
+
+export const admin = {
+  user: {
+    id: '01a2275b-0000-7efa-b713-16a221c282aa',
+    email: 'admin@algebra.hr',
+    username: 'admin',
+    firstName: 'Ivo',
+    lastName: 'Ivić',
+    jmbag: null,
+    role: 'Admin',
+    isActive: true,
+    createdAt: '2026-11-29T12:00:00Z',
+  },
+  permissions: ['profile.edit-own', 'profile.view-own', 'surveys.view', 'users.manage-roles', 'users.view'],
 }
