@@ -11,6 +11,7 @@ public static class Roles
         {
             [Policies.ViewOwnProfile] = AllRoles,
             [Policies.EditOwnProfile] = AllRoles,
+            [Policies.ChangeOwnPassword] = AllRoles,
 
             [Policies.ViewUsers] = [UserRole.Admin],
             [Policies.ManageUserRoles] = [UserRole.Admin],
