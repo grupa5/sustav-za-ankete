@@ -1,7 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { changeOwnPasswordPermission } from './api/password'
 import { createSurveysPermission } from './api/surveys'
 import { permissions } from './api/users'
 import { PermissionRoute, ProtectedRoute, PublicOnlyRoute } from './auth/routes'
+import { ChangePasswordPage } from './pages/ChangePasswordPage'
 import { CreateSurveyPage } from './pages/CreateSurveyPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
@@ -20,6 +22,9 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route element={<PermissionRoute permission={permissions.editOwnProfile} />}>
           <Route path="/profile" element={<ProfilePage />} />
+        </Route>
+        <Route element={<PermissionRoute permission={changeOwnPasswordPermission} />}>
+          <Route path="/change-password" element={<ChangePasswordPage />} />
         </Route>
         <Route element={<PermissionRoute permission={permissions.manageUserRoles} />}>
           <Route path="/users" element={<UsersPage />} />
