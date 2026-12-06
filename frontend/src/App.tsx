@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { createSurveysPermission } from './api/surveys'
 import { permissions } from './api/users'
 import { PermissionRoute, ProtectedRoute, PublicOnlyRoute } from './auth/routes'
+import { CreateSurveyPage } from './pages/CreateSurveyPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { ProfilePage } from './pages/ProfilePage'
@@ -21,6 +23,9 @@ function App() {
         </Route>
         <Route element={<PermissionRoute permission={permissions.manageUserRoles} />}>
           <Route path="/users" element={<UsersPage />} />
+        </Route>
+        <Route element={<PermissionRoute permission={createSurveysPermission} />}>
+          <Route path="/surveys/new" element={<CreateSurveyPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
