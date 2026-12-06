@@ -25,7 +25,7 @@ public sealed class UpdateCurrentUserCommandHandler(IDbContext dbContext, ICurre
 
         user.ChangeUsername(username);
         user.ChangeName(command.FirstName, command.LastName);
-        
+
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return Result<UserResponse>.Success(UserResponse.FromEntity(user));

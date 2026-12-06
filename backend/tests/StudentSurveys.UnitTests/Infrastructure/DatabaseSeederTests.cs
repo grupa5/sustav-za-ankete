@@ -15,15 +15,29 @@ public class DatabaseSeederTests : IDisposable
     {
         Admin = new SeedUserOptions
         {
-            Email = "Admin@Algebra.hr", Username = "admin", FirstName = "System", LastName = "Admin", Password = adminPassword,
+            Email = "Admin@Algebra.hr",
+            Username = "admin",
+            FirstName = "System",
+            LastName = "Admin",
+            Password = adminPassword,
         },
         StudentAssociationMember = new SeedUserOptions
         {
-            Email = "clan.udruge@algebra.hr", Username = "clan.udruge", FirstName = "Clan", LastName = "Udruge", Jmbag = "0000000002", Password = memberPassword,
+            Email = "clan.udruge@algebra.hr",
+            Username = "clan.udruge",
+            FirstName = "Clan",
+            LastName = "Udruge",
+            Jmbag = "0000000002",
+            Password = memberPassword,
         },
         Student = new SeedUserOptions
         {
-            Email = "student@algebra.hr", Username = "student", FirstName = "Test", LastName = "Student", Jmbag = "0000000001", Password = studentPassword,
+            Email = "student@algebra.hr",
+            Username = "student",
+            FirstName = "Test",
+            LastName = "Student",
+            Jmbag = "0000000001",
+            Password = studentPassword,
         },
     };
 

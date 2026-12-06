@@ -14,7 +14,7 @@ public sealed class ChangeUserRoleCommandHandler(IDbContext dbContext, ICurrentU
     {
         if (currentUser.UserId is not { } currentUserId) return Result<UserResponse>.Failure(AuthErrors.NotAuthenticated);
 
-        
+
         if (command.UserId == currentUserId) return Result<UserResponse>.Failure(UserErrors.CannotChangeOwnRole);
 
         var user = await dbContext.Users.SingleOrDefaultAsync(u => u.Id == command.UserId, cancellationToken);
