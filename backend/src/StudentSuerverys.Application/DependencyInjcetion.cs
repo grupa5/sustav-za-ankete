@@ -3,6 +3,7 @@ using Mediator;
 using Microsoft.Extensions.DependencyInjection;
 using StudentSuerverys.Application.Auth.Common;
 using StudentSuerverys.Application.Common.Behaviors;
+using StudentSuerverys.Application.Surveys;
 
 namespace StudentSuerverys.Application;
 
@@ -20,6 +21,8 @@ public static class DependencyInjcetion
 
         services.AddScoped<AuthTokenIssuer>();
         services.AddSingleton(TimeProvider.System);
+
+        services.AddSurveys();
 
         return services;
     }

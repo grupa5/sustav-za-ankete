@@ -9,6 +9,8 @@ public interface IDbContext
 
     DbSet<RefreshToken> RefreshTokens { get; }
 
+    DbSet<Survey> Surveys { get; }
+
     DbSet<TEntity> Set<TEntity>() where TEntity : class;
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
