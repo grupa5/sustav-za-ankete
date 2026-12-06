@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { authApi, type TokenResponse } from '../api/auth'
 import { ApiError } from '../api/client'
-import { usersApi, type CurrentUserResponse, type User } from '../api/users'
+import { usersApi, type User } from '../api/users'
 import { AuthContext, type AuthContextValue, type AuthStatus } from './authContext'
 import { tokenStorage } from './tokenStorage'
 
@@ -37,21 +37,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState(anonymous)
   }, [])
 
-  // Loads /api/users/me; if the access token has expired, refreshes it once and retries.
-  const loadCurrentUser = useCallback(async (): Promise<CurrentUserResponse> => {
-    const tokens = tokenStorage.read()
-    if (!tokens) throw new ApiError(401, 'Niste prijavljeni.')
+  // Runs an API call with the stored access token; if it has expired, refreshes it once and retries.
+  const withAccessToken = useCallback(
+    async <T,>(call: (accessToken: string) => Promise<T>): Promise<T> => {
+      const tokens = tokenStorage.read()
+      if (!tokens) throw new ApiError(401, 'Niste prijavljeni.')
 
-    try {
-      return await usersApi.me(tokens.accessToken)
-    } catch (error) {
-      if (!(error instanceof ApiError) || error.status !== 401) throw error
-    }
+      try {
+        return await call(tokens.accessToken)
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.status !== 401) throw error
+      }
 
-    const refreshed = await refreshTokens(tokens.refreshToken)
-    tokenStorage.save({ accessToken: refreshed.accessToken, refreshToken: refreshed.refreshToken })
-    return usersApi.me(refreshed.accessToken)
-  }, [refreshTokens])
+      const refreshed = await refreshTokens(tokens.refreshToken)
+      tokenStorage.save({ accessToken: refreshed.accessToken, refreshToken: refreshed.refreshToken })
+      return call(refreshed.accessToken)
+    },
+    [refreshTokens],
+  )
+
+  const loadCurrentUser = useCallback(() => withAccessToken(usersApi.me), [withAccessToken])
+
+  const authorizedRequest = useCallback(
+    async <T,>(call: (accessToken: string) => Promise<T>): Promise<T> => {
+      try {
+        return await withAccessToken(call)
+      } catch (error) {
+        // Still 401 after a refresh (or the refresh itself failed): the session is over.
+        if (error instanceof ApiError && error.status === 401) endSession()
+        throw error
+      }
+    },
+    [withAccessToken, endSession],
+  )
+
+  const updateUser = useCallback((user: User) => {
+    setState((current) => (current.status === 'authenticated' ? { ...current, user } : current))
+  }, [])
 
   const startedRestore = useRef(false)
 
@@ -94,8 +116,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [endSession])
 
   const value = useMemo<AuthContextValue>(
-    () => ({ ...state, signedOut: signedOut && state.status === 'anonymous', login, logout }),
-    [state, signedOut, login, logout],
+    () => ({
+      ...state,
+      signedOut: signedOut && state.status === 'anonymous',
+      login,
+      logout,
+      authorizedRequest,
+      updateUser,
+    }),
+    [state, signedOut, login, logout, authorizedRequest, updateUser],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

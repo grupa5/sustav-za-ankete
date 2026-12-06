@@ -60,13 +60,11 @@ public class User : BaseEntity
         var user = new User
         {
             Email = NormalizeEmail(email),
-            Username = Guard.Length(username, UserRules.UsernameMinLength, UserRules.UsernameMaxLength, nameof(Username)),
             Jmbag = NormalizeJmbag(jmbag),
             IsActive = true,
         };
 
-        Guard.Matches(user.Username, UserRules.UsernamePattern, nameof(Username));
-
+        user.ChangeUsername(username);
         user.ChangeName(firstName, lastName);
         user.ChangePasswordHash(passwordHash);
         user.ChangeRole(role);
@@ -79,6 +77,12 @@ public class User : BaseEntity
         var trimmed = Guard.MaxLength(email, UserRules.EmailMaxLength, nameof(Email));
         Guard.Matches(trimmed, EmailPattern, nameof(Email));
         return trimmed.ToLowerInvariant();
+    }
+
+    public void ChangeUsername(string username)
+    {
+        var trimmed = Guard.Length(username, UserRules.UsernameMinLength, UserRules.UsernameMaxLength, nameof(Username));
+        Username = Guard.Matches(trimmed, UserRules.UsernamePattern, nameof(Username));
     }
 
     public void ChangeName(string firstName, string lastName)

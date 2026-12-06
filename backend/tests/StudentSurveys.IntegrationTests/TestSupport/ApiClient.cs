@@ -56,6 +56,30 @@ public static class ApiClient
         return request;
     }
 
+    public static HttpRequestMessage Put<TBody>(string url, TBody body, string? accessToken)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Put, url) { Content = JsonContent.Create(body) };
+        if (accessToken is not null)
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        }
+        return request;
+    }
+
+    public static async Task<(TestUser User, LoginResponse Tokens)> RegisterAdminAndLoginAsync(this HttpClient client, ApiFactory factory)
+    {
+        var admin = await client.RegisterAsync();
+        await factory.ChangeRoleAsync(admin.Email, UserRole.Admin);
+        return (admin, await client.LoginAsync(admin));
+    }
+
+    public static async Task<Guid> GetUserIdAsync(this ApiFactory factory, string email)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        return await db.Users.Where(u => u.Email == email).Select(u => u.Id).SingleAsync();
+    }
+
     public static async Task ChangeRoleAsync(this ApiFactory factory, string email, UserRole role)
     {
         await factory.UpdateUserAsync(email, user => user.ChangeRole(role));
