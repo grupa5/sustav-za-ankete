@@ -42,7 +42,6 @@ public class PasswordRuleTests
     }
 }
 
-// L: every IPasswordRule keeps the same contract, so the handler can treat them all alike.
 public class PasswordRuleContractTests
 {
     public static TheoryData<IPasswordRule> AllRules() =>

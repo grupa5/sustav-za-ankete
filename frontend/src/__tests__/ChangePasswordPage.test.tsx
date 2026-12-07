@@ -3,15 +3,13 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { json, mockApi, problem, renderApp, signInBeforeRender, student, tokens } from './testUtils'
 
-// The shared fixture predates SCRUM-519, so the permission is added here.
 const studentWithPassword = { ...student, permissions: [...student.permissions, 'profile.change-password'] }
 
-// The section is also titled "Nova lozinka", so fields are looked up as inputs only.
 const field = (label: string) => screen.getByLabelText(label, { selector: 'input' })
 
 async function fillForm(current: string, next: string, confirm: string) {
   const user = userEvent.setup()
-  await screen.findByLabelText('Trenutna lozinka', { selector: 'input' }) // wait until the session is restored
+  await screen.findByLabelText('Trenutna lozinka', { selector: 'input' })
   if (current) await user.type(field('Trenutna lozinka'), current)
   if (next) await user.type(field('Nova lozinka'), next)
   if (confirm) await user.type(field('Potvrda nove lozinke'), confirm)

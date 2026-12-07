@@ -5,7 +5,6 @@ namespace StudentSuerverys.Application.Password;
 
 public static class PasswordErrors
 {
-    // 400, not 401: the frontend treats 401 as an expired session and logs the user out.
     public static readonly Error InvalidCurrentPassword =
         Error.Validation("Password.InvalidCurrentPassword", "Trenutna lozinka nije ispravna.");
 

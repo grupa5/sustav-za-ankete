@@ -18,7 +18,6 @@ type Errors = Partial<Record<Field, string>>
 
 const emptyForm: ChangePasswordForm = { currentPassword: '', newPassword: '', confirmPassword: '' }
 
-// API error codes that belong to a specific field (SCRUM-519 API contract).
 const errorField: Record<string, Field> = {
   'Password.InvalidCurrentPassword': 'currentPassword',
   'Password.SameAsCurrent': 'newPassword',
@@ -39,14 +38,12 @@ function validate(form: ChangePasswordForm): Errors {
       errors.newPassword = 'Nova lozinka mora se razlikovati od trenutne.'
   }
 
-  // The confirmation is checked only on the client; the API never receives it.
   if (!form.confirmPassword) errors.confirmPassword = 'Ponovite novu lozinku.'
   else if (form.confirmPassword !== form.newPassword) errors.confirmPassword = 'Lozinke se ne podudaraju.'
 
   return errors
 }
 
-// SOLID – S (Single Responsibility): stranica upravlja samo formom (unos, poruke, stanje slanja); poziv API-ja je u passwordApi, tokeni u authorizedRequest, a pravila duljine u validation.ts.
 export function ChangePasswordPage() {
   const { authorizedRequest } = useAuth()
   const formRef = useRef<HTMLFormElement>(null)
@@ -57,7 +54,6 @@ export function ChangePasswordPage() {
   const [submitting, setSubmitting] = useState(false)
   const [submitCount, setSubmitCount] = useState(0)
 
-  // Move focus to the first invalid field after every failed submit.
   useEffect(() => {
     if (submitCount === 0) return
     formRef.current?.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus()
@@ -85,7 +81,6 @@ export function ChangePasswordPage() {
     setSubmitting(true)
     try {
       await authorizedRequest((token) => passwordApi.change(token, form.currentPassword, form.newPassword))
-      // The user stays signed in; only the form is cleared.
       setForm(emptyForm)
       setErrors({})
       setChanged(true)
