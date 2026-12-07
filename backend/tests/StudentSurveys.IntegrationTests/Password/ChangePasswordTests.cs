@@ -51,7 +51,6 @@ public class ChangePasswordTests(ApiFactory factory)
 
         var response = await _client.SendAsync(PasswordRequests.Change("wrong-password", NewPassword, tokens.AccessToken));
 
-        // 400 and not 401: the frontend treats 401 as an expired session.
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("Password.InvalidCurrentPassword", await ErrorCode(response));
         Assert.Equal(HttpStatusCode.OK, (await Login(user.Email, user.Password)).StatusCode);

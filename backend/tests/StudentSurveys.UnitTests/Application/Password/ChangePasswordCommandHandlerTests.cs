@@ -23,7 +23,6 @@ public class ChangePasswordCommandHandlerTests : IDisposable
         IPasswordService? passwords = null) =>
         new(_context.Db, new FakeCurrentUser(userId), passwords ?? _context.Passwords, rules ?? RealRules());
 
-    // Clears the tracker first, so the hash is read from the database and not from the entity the handler changed.
     private string StoredHash(Guid userId)
     {
         _context.Db.ChangeTracker.Clear();
@@ -136,7 +135,6 @@ public class ChangePasswordCommandHandlerTests : IDisposable
         Assert.Equal(UserErrors.NotFound, result.Error);
     }
 
-    // O + D: the handler works with any injected rule; a new rule blocks the change without touching the handler.
     [Fact]
     public async Task Injected_rule_can_block_the_change()
     {
@@ -150,7 +148,6 @@ public class ChangePasswordCommandHandlerTests : IDisposable
         Assert.Equal(user.PasswordHash, StoredHash(user.Id));
     }
 
-    // I: rules receive only the two passwords and the username.
     [Fact]
     public async Task Rules_receive_current_and_new_password_and_username()
     {

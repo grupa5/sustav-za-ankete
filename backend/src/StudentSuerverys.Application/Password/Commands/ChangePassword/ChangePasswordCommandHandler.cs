@@ -8,9 +8,6 @@ using StudentSuerverys.Application.Users;
 
 namespace StudentSuerverys.Application.Password.Commands.ChangePassword;
 
-// SOLID – S (Single Responsibility): handler samo orkestrira promjenu lozinke (učitaj korisnika → provjeri trenutnu lozinku → primijeni pravila → hashiraj → spremi); format je u validatoru, pravila u IPasswordRule klasama, hashiranje u IPasswordService.
-// SOLID – O (Open/Closed): pravila prolazi kao listu, pa se novo pravilo dodaje bez izmjene ovog handlera.
-// SOLID – D (Dependency Inversion): ovisi samo o apstrakcijama (IDbContext, ICurrentUser, IPasswordService, IEnumerable<IPasswordRule>); konkretne klase spaja DI, a u testovima se zamjenjuju lažnima.
 public sealed class ChangePasswordCommandHandler(
     IDbContext dbContext,
     ICurrentUser currentUser,
@@ -28,8 +25,6 @@ public sealed class ChangePasswordCommandHandler(
         if (user is null)
             return Result<ChangePasswordResponse>.Failure(UserErrors.NotFound);
 
-        // SuccessRehashNeeded counts as success: a fresh hash is stored below anyway.
-        // A wrong current password must not touch FailedLoginAttempts – that counter belongs to login.
         if (passwordService.VerifyPassword(user.PasswordHash, command.CurrentPassword) == PasswordCheckResult.Failed)
             return Result<ChangePasswordResponse>.Failure(PasswordErrors.InvalidCurrentPassword);
 

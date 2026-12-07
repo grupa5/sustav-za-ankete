@@ -6,8 +6,6 @@ using StudentSuerverys.Application.Password.Commands.ChangePassword;
 
 namespace StudentSurveys.Api.Controllers;
 
-// SOLID – S (Single Responsibility): kontroler samo prevodi HTTP zahtjev u ChangePasswordCommand i rezultat u HTTP odgovor; ne sadrži nikakvu logiku lozinki.
-// SOLID – D (Dependency Inversion): ovisi o ISender apstrakciji, a ne o konkretnom handleru.
 [ApiController]
 [Route("api/users/me/password")]
 [Produces("application/json")]
