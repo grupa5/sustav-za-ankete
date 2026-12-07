@@ -2,6 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using StudentSuerverys.Application.Auth.Commands.Login;
+using StudentSuerverys.Application.Auth.Commands.RefreshTokens;
+using StudentSuerverys.Application.Password.Commands.ChangePassword;
 using StudentSurveys.Core.Constants;
 using StudentSurveys.Core.Enums;
 using StudentSurveys.IntegrationTests.TestSupport;
@@ -18,17 +20,26 @@ public class ChangePasswordTests(ApiFactory factory)
     private Task<HttpResponseMessage> Login(string email, string password) =>
         _client.PostAsJsonAsync("/api/auth/login", new LoginCommand(email, password));
 
+    private Task<HttpResponseMessage> Refresh(string refreshToken) =>
+        _client.PostAsJsonAsync("/api/auth/refresh", new RefreshTokensCommand(refreshToken));
+
+    private Task<HttpResponseMessage> Me(string accessToken) =>
+        _client.SendAsync(ApiClient.Get("/api/users/me", accessToken));
+
     private static async Task<string> ErrorCode(HttpResponseMessage response) =>
         (await response.Content.ReadFromJsonAsync<ProblemResponse>())!.Code;
 
     [Fact]
-    public async Task Change_returns_204_and_only_the_new_password_works_afterwards()
+    public async Task Change_returns_200_and_only_the_new_password_works_afterwards()
     {
         var (user, tokens) = await _client.RegisterAndLoginAsync();
 
         var response = await _client.SendAsync(PasswordRequests.Change(user.Password, NewPassword, tokens.AccessToken));
 
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = (await response.Content.ReadFromJsonAsync<ChangePasswordResponse>())!;
+        Assert.NotEqual(default, body.ChangedAt);
+        Assert.Equal(0, body.RevokedSessions);
         Assert.Equal(HttpStatusCode.Unauthorized, (await Login(user.Email, user.Password)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await Login(user.Email, NewPassword)).StatusCode);
     }
@@ -92,7 +103,7 @@ public class ChangePasswordTests(ApiFactory factory)
 
         var response = await _client.SendAsync(PasswordRequests.Change(user.Password, minimum, tokens.AccessToken));
 
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await Login(user.Email, minimum)).StatusCode);
     }
 
@@ -144,7 +155,23 @@ public class ChangePasswordTests(ApiFactory factory)
         Assert.Contains("profile.change-password", permissions);
 
         var response = await _client.SendAsync(PasswordRequests.Change(user.Password, NewPassword, tokens.AccessToken));
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Other_sessions_are_logged_out_and_current_session_stays_active()
+    {
+        var (user, current) = await _client.RegisterAndLoginAsync();
+        var other = await _client.LoginAsync(user);
+
+        var response = await _client.SendAsync(PasswordRequests.Change(user.Password, NewPassword, current.AccessToken));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(1, (await response.Content.ReadFromJsonAsync<ChangePasswordResponse>())!.RevokedSessions);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Me(other.AccessToken)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Refresh(other.RefreshToken)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Me(current.AccessToken)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Refresh(current.RefreshToken)).StatusCode);
     }
 
     [Fact]

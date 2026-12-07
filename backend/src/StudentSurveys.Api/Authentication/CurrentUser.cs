@@ -10,4 +10,9 @@ public sealed class CurrentUser(IHttpContextAccessor httpContextAccessor) : ICur
         Guid.TryParse(httpContextAccessor.HttpContext?.User.FindFirstValue(AuthClaimTypes.UserId), out var id)
             ? id
             : null;
+
+    public Guid? SessionId =>
+        Guid.TryParse(httpContextAccessor.HttpContext?.User.FindFirstValue(AuthClaimTypes.SessionId), out var id)
+            ? id
+            : null;
 }
