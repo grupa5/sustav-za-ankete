@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using StudentSuerverys.Application.Auth;
 using StudentSuerverys.Application.Common.Interfaces;
 using StudentSuerverys.Application.Common.Results;
-using StudentSuerverys.Application.Password.Rules;
 using StudentSuerverys.Application.Users;
 
 namespace StudentSuerverys.Application.Password.Commands.ChangePassword;
@@ -28,11 +27,11 @@ public sealed class ChangePasswordCommandHandler(
         if (passwordService.VerifyPassword(user.PasswordHash, command.CurrentPassword) == PasswordCheckResult.Failed)
             return Result<ChangePasswordResponse>.Failure(PasswordErrors.InvalidCurrentPassword);
 
-        var ruleError = MinimumLengthRule.Check(command.NewPassword)
-                        ?? NotSameAsCurrentRule.Check(command.CurrentPassword, command.NewPassword);
+        if (!PasswordPolicies.IsLongEnough(command.NewPassword))
+            return Result<ChangePasswordResponse>.Failure(PasswordErrors.TooShort);
 
-        if (ruleError is not null)
-            return Result<ChangePasswordResponse>.Failure(ruleError);
+        if (!PasswordPolicies.IsDifferentFromCurrent(command.CurrentPassword, command.NewPassword))
+            return Result<ChangePasswordResponse>.Failure(PasswordErrors.SameAsCurrent);
 
         var now = timeProvider.GetUtcNow().UtcDateTime;
 
