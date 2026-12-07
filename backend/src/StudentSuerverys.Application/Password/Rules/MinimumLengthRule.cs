@@ -3,10 +3,10 @@ using StudentSurveys.Core.Constants;
 
 namespace StudentSuerverys.Application.Password.Rules;
 
-public sealed class MinimumLengthRule : IPasswordRule
+public static class MinimumLengthRule
 {
-    public Error? Check(PasswordChangeContext context) =>
-        context.NewPassword.Length < UserRules.PasswordMinLength
+    public static Error? Check(string newPassword) =>
+        newPassword.Length < UserRules.PasswordMinLength
             ? PasswordErrors.TooShort
             : null;
 }

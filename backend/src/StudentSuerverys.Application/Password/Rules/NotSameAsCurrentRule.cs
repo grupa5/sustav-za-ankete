@@ -2,10 +2,10 @@ using StudentSuerverys.Application.Common.Results;
 
 namespace StudentSuerverys.Application.Password.Rules;
 
-public sealed class NotSameAsCurrentRule : IPasswordRule
+public static class NotSameAsCurrentRule
 {
-    public Error? Check(PasswordChangeContext context) =>
-        string.Equals(context.NewPassword, context.CurrentPassword, StringComparison.Ordinal)
+    public static Error? Check(string currentPassword, string newPassword) =>
+        string.Equals(newPassword, currentPassword, StringComparison.Ordinal)
             ? PasswordErrors.SameAsCurrent
             : null;
 }
