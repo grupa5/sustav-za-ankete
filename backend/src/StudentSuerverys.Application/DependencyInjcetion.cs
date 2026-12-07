@@ -3,7 +3,6 @@ using Mediator;
 using Microsoft.Extensions.DependencyInjection;
 using StudentSuerverys.Application.Auth.Common;
 using StudentSuerverys.Application.Common.Behaviors;
-using StudentSuerverys.Application.Password.Rules;
 using StudentSuerverys.Application.Surveys;
 
 namespace StudentSuerverys.Application;
@@ -24,8 +23,6 @@ public static class DependencyInjcetion
         services.AddSingleton(TimeProvider.System);
 
         services.AddSurveys();
-        services.AddSingleton<IPasswordRule, MinimumLengthRule>();
-        services.AddSingleton<IPasswordRule, NotSameAsCurrentRule>();
 
         return services;
     }

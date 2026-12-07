@@ -1,9 +1,7 @@
 using StudentSuerverys.Application.Auth;
 using StudentSuerverys.Application.Common.Interfaces;
-using StudentSuerverys.Application.Common.Results;
 using StudentSuerverys.Application.Password;
 using StudentSuerverys.Application.Password.Commands.ChangePassword;
-using StudentSuerverys.Application.Password.Rules;
 using StudentSuerverys.Application.Users;
 using StudentSurveys.Core.Constants;
 using StudentSurveys.Core.Entities;
@@ -17,14 +15,11 @@ public class ChangePasswordCommandHandlerTests : IDisposable
 
     private readonly HandlerTestContext _context = new();
 
-    private static IPasswordRule[] RealRules() => [new MinimumLengthRule(), new NotSameAsCurrentRule()];
-
     private ChangePasswordCommandHandler Handler(
         Guid? userId,
-        IEnumerable<IPasswordRule>? rules = null,
         IPasswordService? passwords = null,
         Guid? sessionId = null) =>
-        new(_context.Db, new FakeCurrentUser(userId, sessionId), passwords ?? _context.Passwords, rules ?? RealRules(), _context.Time);
+        new(_context.Db, new FakeCurrentUser(userId, sessionId), passwords ?? _context.Passwords, _context.Time);
 
     private RefreshToken Token(Guid userId, Guid sessionId, string hash) =>
         RefreshToken.Issue(userId, sessionId, hash, _context.Now.AddDays(7), _context.Now);
@@ -142,40 +137,14 @@ public class ChangePasswordCommandHandlerTests : IDisposable
     }
 
     [Fact]
-    public async Task Injected_rule_can_block_the_change()
+    public async Task Wrong_current_password_is_reported_before_new_password_rules()
     {
         var user = TestUsers.Student();
         await _context.SeedAsync(user);
-        var blocking = new FakeRule(Error.Validation("Test.Blocked", "Blokirano."));
 
-        var result = await Handler(user.Id, [blocking]).Handle(new ChangePasswordCommand(TestUsers.Password, NewPassword), CancellationToken.None);
+        var result = await Handler(user.Id).Handle(new ChangePasswordCommand("wrong-password", "abc"), CancellationToken.None);
 
-        Assert.Equal(blocking.Result, result.Error);
-        Assert.Equal(user.PasswordHash, StoredHash(user.Id));
-    }
-
-    [Fact]
-    public async Task Rules_receive_current_and_new_password_and_username()
-    {
-        var user = TestUsers.Student();
-        await _context.SeedAsync(user);
-        var rule = new FakeRule(null);
-
-        await Handler(user.Id, [rule]).Handle(new ChangePasswordCommand(TestUsers.Password, NewPassword), CancellationToken.None);
-
-        Assert.Equal([new PasswordChangeContext(TestUsers.Password, NewPassword, user.Username)], rule.Calls);
-    }
-
-    [Fact]
-    public async Task Rules_are_not_checked_when_current_password_is_wrong()
-    {
-        var user = TestUsers.Student();
-        await _context.SeedAsync(user);
-        var rule = new FakeRule(null);
-
-        await Handler(user.Id, [rule]).Handle(new ChangePasswordCommand("wrong-password", NewPassword), CancellationToken.None);
-
-        Assert.Empty(rule.Calls);
+        Assert.Equal(PasswordErrors.InvalidCurrentPassword, result.Error);
     }
 
     [Fact]
@@ -235,19 +204,6 @@ public class ChangePasswordCommandHandlerTests : IDisposable
     }
 
     public void Dispose() => _context.Dispose();
-
-    private sealed class FakeRule(Error? result) : IPasswordRule
-    {
-        public Error? Result { get; } = result;
-
-        public List<PasswordChangeContext> Calls { get; } = [];
-
-        public Error? Check(PasswordChangeContext context)
-        {
-            Calls.Add(context);
-            return Result;
-        }
-    }
 
     private sealed class RehashNeededPasswordService : IPasswordService
     {

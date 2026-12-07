@@ -12,7 +12,6 @@ public sealed class ChangePasswordCommandHandler(
     IDbContext dbContext,
     ICurrentUser currentUser,
     IPasswordService passwordService,
-    IEnumerable<IPasswordRule> passwordRules,
     TimeProvider timeProvider)
     : ICommandHandler<ChangePasswordCommand, Result<ChangePasswordResponse>>
 {
@@ -29,13 +28,11 @@ public sealed class ChangePasswordCommandHandler(
         if (passwordService.VerifyPassword(user.PasswordHash, command.CurrentPassword) == PasswordCheckResult.Failed)
             return Result<ChangePasswordResponse>.Failure(PasswordErrors.InvalidCurrentPassword);
 
-        var context = new PasswordChangeContext(command.CurrentPassword, command.NewPassword, user.Username);
+        var ruleError = MinimumLengthRule.Check(command.NewPassword)
+                        ?? NotSameAsCurrentRule.Check(command.CurrentPassword, command.NewPassword);
 
-        foreach (var rule in passwordRules)
-        {
-            if (rule.Check(context) is { } error)
-                return Result<ChangePasswordResponse>.Failure(error);
-        }
+        if (ruleError is not null)
+            return Result<ChangePasswordResponse>.Failure(ruleError);
 
         var now = timeProvider.GetUtcNow().UtcDateTime;
 
