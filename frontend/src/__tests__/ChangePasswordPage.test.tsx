@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { json, mockApi, problem, renderApp, signInBeforeRender, student, tokens } from './testUtils'
 
+const changed = { changedAt: '2026-12-07T12:00:00Z', revokedSessions: 0 }
+
 const studentWithPassword = { ...student, permissions: [...student.permissions, 'profile.change-password'] }
 
 const field = (label: string) => screen.getByLabelText(label, { selector: 'input' })
@@ -21,7 +23,7 @@ describe('Change password (SCRUM-519)', () => {
     signInBeforeRender()
     const calls = mockApi({
       'GET /api/users/me': () => json(200, studentWithPassword),
-      'PUT /api/users/me/password': () => json(204),
+      'PUT /api/users/me/password': () => json(200, changed),
     })
     renderApp('/change-password')
 
@@ -128,7 +130,7 @@ describe('Change password (SCRUM-519)', () => {
     let putCount = 0
     const calls = mockApi({
       'GET /api/users/me': () => json(200, studentWithPassword),
-      'PUT /api/users/me/password': () => (++putCount === 1 ? json(401) : json(204)),
+      'PUT /api/users/me/password': () => (++putCount === 1 ? json(401) : json(200, changed)),
       'POST /api/auth/refresh': () => json(200, { ...tokens, accessToken: 'access-2', refreshToken: 'refresh-2' }),
     })
     renderApp('/change-password')

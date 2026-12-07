@@ -5,6 +5,8 @@ using StudentSuerverys.Application.Password;
 using StudentSuerverys.Application.Password.Commands.ChangePassword;
 using StudentSuerverys.Application.Password.Rules;
 using StudentSuerverys.Application.Users;
+using StudentSurveys.Core.Constants;
+using StudentSurveys.Core.Entities;
 using StudentSurveys.UnitTests.TestSupport;
 
 namespace StudentSurveys.UnitTests.Application.Password;
@@ -20,8 +22,12 @@ public class ChangePasswordCommandHandlerTests : IDisposable
     private ChangePasswordCommandHandler Handler(
         Guid? userId,
         IEnumerable<IPasswordRule>? rules = null,
-        IPasswordService? passwords = null) =>
-        new(_context.Db, new FakeCurrentUser(userId), passwords ?? _context.Passwords, rules ?? RealRules());
+        IPasswordService? passwords = null,
+        Guid? sessionId = null) =>
+        new(_context.Db, new FakeCurrentUser(userId, sessionId), passwords ?? _context.Passwords, rules ?? RealRules(), _context.Time);
+
+    private RefreshToken Token(Guid userId, Guid sessionId, string hash) =>
+        RefreshToken.Issue(userId, sessionId, hash, _context.Now.AddDays(7), _context.Now);
 
     private string StoredHash(Guid userId)
     {
@@ -72,7 +78,7 @@ public class ChangePasswordCommandHandlerTests : IDisposable
         var user = TestUsers.Student();
         await _context.SeedAsync(user);
 
-        for (var i = 0; i < 6; i++)
+        for (var i = 0; i < UserRules.MaxFailedLoginAttempts + 1; i++)
         {
             await Handler(user.Id).Handle(new ChangePasswordCommand("wrong-password", NewPassword), CancellationToken.None);
         }
@@ -170,6 +176,62 @@ public class ChangePasswordCommandHandlerTests : IDisposable
         await Handler(user.Id, [rule]).Handle(new ChangePasswordCommand("wrong-password", NewPassword), CancellationToken.None);
 
         Assert.Empty(rule.Calls);
+    }
+
+    [Fact]
+    public async Task Response_contains_change_time_and_number_of_revoked_sessions()
+    {
+        var user = TestUsers.Student();
+        await _context.SeedAsync(user);
+
+        var result = await Handler(user.Id).Handle(new ChangePasswordCommand(TestUsers.Password, NewPassword), CancellationToken.None);
+
+        Assert.Equal(_context.Now, result.Value.ChangedAt);
+        Assert.Equal(0, result.Value.RevokedSessions);
+    }
+
+    [Fact]
+    public async Task Other_sessions_are_revoked_and_current_session_stays_active()
+    {
+        var user = TestUsers.Student();
+        var otherUser = TestUsers.Student("iva@algebra.hr", "iva", "0036599999");
+        var current = Guid.NewGuid();
+        var second = Guid.NewGuid();
+        var third = Guid.NewGuid();
+        await _context.SeedAsync(
+            user,
+            otherUser,
+            Token(user.Id, current, "current"),
+            Token(user.Id, second, "second-a"),
+            Token(user.Id, second, "second-b"),
+            Token(user.Id, third, "third"),
+            Token(otherUser.Id, Guid.NewGuid(), "other-user"));
+
+        var result = await Handler(user.Id, sessionId: current)
+            .Handle(new ChangePasswordCommand(TestUsers.Password, NewPassword), CancellationToken.None);
+
+        Assert.Equal(2, result.Value.RevokedSessions);
+        _context.Db.ChangeTracker.Clear();
+        var tokens = _context.Db.RefreshTokens.ToList();
+        Assert.Null(tokens.Single(t => t.TokenHash == "current").RevokedAt);
+        Assert.Null(tokens.Single(t => t.TokenHash == "other-user").RevokedAt);
+        Assert.All(
+            tokens.Where(t => t.TokenHash is "second-a" or "second-b" or "third"),
+            t => Assert.Equal(_context.Now, t.RevokedAt));
+    }
+
+    [Fact]
+    public async Task Wrong_current_password_does_not_revoke_any_session()
+    {
+        var user = TestUsers.Student();
+        var current = Guid.NewGuid();
+        await _context.SeedAsync(user, Token(user.Id, current, "current"), Token(user.Id, Guid.NewGuid(), "other"));
+
+        await Handler(user.Id, sessionId: current)
+            .Handle(new ChangePasswordCommand("wrong-password", NewPassword), CancellationToken.None);
+
+        _context.Db.ChangeTracker.Clear();
+        Assert.All(_context.Db.RefreshTokens.ToList(), t => Assert.Null(t.RevokedAt));
     }
 
     public void Dispose() => _context.Dispose();

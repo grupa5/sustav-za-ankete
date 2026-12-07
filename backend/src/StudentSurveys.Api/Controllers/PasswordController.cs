@@ -13,12 +13,12 @@ public sealed class PasswordController(ISender sender) : ControllerBase
 {
     [HttpPut]
     [HasPermission(Policies.ChangeOwnPassword)]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ChangePasswordResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> ChangePassword(ChangePasswordCommand command, CancellationToken cancellationToken)
     {
         var result = await sender.Send(command, cancellationToken);
-        return result.ToActionResult(this, _ => NoContent());
+        return result.ToActionResult(this, response => Ok(response));
     }
 }

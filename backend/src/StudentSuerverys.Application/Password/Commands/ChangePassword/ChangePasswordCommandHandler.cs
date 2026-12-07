@@ -12,7 +12,8 @@ public sealed class ChangePasswordCommandHandler(
     IDbContext dbContext,
     ICurrentUser currentUser,
     IPasswordService passwordService,
-    IEnumerable<IPasswordRule> passwordRules)
+    IEnumerable<IPasswordRule> passwordRules,
+    TimeProvider timeProvider)
     : ICommandHandler<ChangePasswordCommand, Result<ChangePasswordResponse>>
 {
     public async ValueTask<Result<ChangePasswordResponse>> Handle(ChangePasswordCommand command, CancellationToken cancellationToken)
@@ -36,10 +37,27 @@ public sealed class ChangePasswordCommandHandler(
                 return Result<ChangePasswordResponse>.Failure(error);
         }
 
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+
         user.ChangePasswordHash(passwordService.HashPassword(command.NewPassword));
+
+        var currentSessionId = currentUser.SessionId;
+
+        var otherSessionTokens = await dbContext.RefreshTokens
+            .Where(t => t.UserId == user.Id
+                        && t.RevokedAt == null
+                        && (currentSessionId == null || t.SessionId != currentSessionId))
+            .ToListAsync(cancellationToken);
+
+        foreach (var token in otherSessionTokens)
+        {
+            token.Revoke(now);
+        }
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return Result<ChangePasswordResponse>.Success(new ChangePasswordResponse());
+        var revokedSessions = otherSessionTokens.Select(t => t.SessionId).Distinct().Count();
+
+        return Result<ChangePasswordResponse>.Success(new ChangePasswordResponse(now, revokedSessions));
     }
 }
