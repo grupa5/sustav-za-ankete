@@ -1,12 +1,13 @@
 using Mediator;
 using Microsoft.EntityFrameworkCore;
+using StudentSuerverys.Application.AuditLogs;
 using StudentSuerverys.Application.Common.Interfaces;
 using StudentSuerverys.Application.Common.Results;
 using StudentSurveys.Core.Entities;
 
 namespace StudentSuerverys.Application.Auth.Commands.Register;
 
-public sealed class RegisterCommandHandler(IDbContext dbContext, IPasswordService passwordService)
+public sealed class RegisterCommandHandler(IDbContext dbContext, IPasswordService passwordService, IAuditLogger auditLogger)
     : ICommandHandler<RegisterCommand, Result<RegisterResponse>>
 {
     public async ValueTask<Result<RegisterResponse>> Handle(RegisterCommand command, CancellationToken cancellationToken)
@@ -30,6 +31,8 @@ public sealed class RegisterCommandHandler(IDbContext dbContext, IPasswordServic
 
         dbContext.Users.Add(user);
         await dbContext.SaveChangesAsync(cancellationToken);
+
+        await auditLogger.LogAsync(AuditEntries.UserRegistered(user));
 
         return Result<RegisterResponse>.Success(RegisterResponse.From(user));
     }

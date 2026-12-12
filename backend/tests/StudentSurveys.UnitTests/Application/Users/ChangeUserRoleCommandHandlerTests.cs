@@ -11,7 +11,7 @@ public class ChangeUserRoleCommandHandlerTests : IDisposable
     private readonly HandlerTestContext _context = new();
 
     private ChangeUserRoleCommandHandler Handler(Guid? currentUserId) =>
-        new(_context.Db, new FakeCurrentUser(currentUserId));
+        new(_context.Db, new FakeCurrentUser(currentUserId), _context.Audit);
 
     [Theory]
     [InlineData(UserRole.StudentAssociationMember)]

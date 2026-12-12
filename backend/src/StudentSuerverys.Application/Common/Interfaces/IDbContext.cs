@@ -11,6 +11,8 @@ public interface IDbContext
 
     DbSet<Survey> Surveys { get; }
 
+    DbSet<AuditLog> AuditLogs { get; }
+
     DbSet<TEntity> Set<TEntity>() where TEntity : class;
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

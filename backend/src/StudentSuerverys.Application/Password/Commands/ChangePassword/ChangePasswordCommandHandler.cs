@@ -1,5 +1,6 @@
 using Mediator;
 using Microsoft.EntityFrameworkCore;
+using StudentSuerverys.Application.AuditLogs;
 using StudentSuerverys.Application.Auth;
 using StudentSuerverys.Application.Common.Interfaces;
 using StudentSuerverys.Application.Common.Results;
@@ -11,7 +12,8 @@ public sealed class ChangePasswordCommandHandler(
     IDbContext dbContext,
     ICurrentUser currentUser,
     IPasswordService passwordService,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    IAuditLogger auditLogger)
     : ICommandHandler<ChangePasswordCommand, Result<ChangePasswordResponse>>
 {
     public async ValueTask<Result<ChangePasswordResponse>> Handle(ChangePasswordCommand command, CancellationToken cancellationToken)
@@ -53,6 +55,8 @@ public sealed class ChangePasswordCommandHandler(
         await dbContext.SaveChangesAsync(cancellationToken);
 
         var revokedSessions = otherSessionTokens.Select(t => t.SessionId).Distinct().Count();
+
+        await auditLogger.LogAsync(AuditEntries.PasswordChanged(user, revokedSessions));
 
         return Result<ChangePasswordResponse>.Success(new ChangePasswordResponse(now, revokedSessions));
     }

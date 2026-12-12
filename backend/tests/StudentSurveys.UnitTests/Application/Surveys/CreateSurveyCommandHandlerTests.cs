@@ -12,7 +12,7 @@ public class CreateSurveyCommandHandlerTests : IDisposable
     private readonly HandlerTestContext _context = new();
 
     private CreateSurveyCommandHandler Handler(Guid? userId) =>
-        new(_context.Db, new FakeCurrentUser(userId));
+        new(_context.Db, new FakeCurrentUser(userId), _context.Audit);
 
     [Fact]
     public async Task Saves_active_survey_with_questions_and_options_in_order()

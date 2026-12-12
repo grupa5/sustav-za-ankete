@@ -1,4 +1,6 @@
 using Mediator;
+using Microsoft.EntityFrameworkCore;
+using StudentSuerverys.Application.AuditLogs;
 using StudentSuerverys.Application.Auth;
 using StudentSuerverys.Application.Common.Interfaces;
 using StudentSuerverys.Application.Common.Results;
@@ -8,7 +10,7 @@ using StudentSurveys.Core.Enums;
 
 namespace StudentSuerverys.Application.Surveys.Commands.CreateSurvey;
 
-public sealed class CreateSurveyCommandHandler(IDbContext dbContext, ICurrentUser currentUser)
+public sealed class CreateSurveyCommandHandler(IDbContext dbContext, ICurrentUser currentUser, IAuditLogger auditLogger)
     : ICommandHandler<CreateSurveyCommand, Result<CreateSurveyResponse>>
 {
     public async ValueTask<Result<CreateSurveyResponse>> Handle(CreateSurveyCommand command, CancellationToken cancellationToken)
@@ -33,6 +35,9 @@ public sealed class CreateSurveyCommandHandler(IDbContext dbContext, ICurrentUse
 
         dbContext.Surveys.Add(survey);
         await dbContext.SaveChangesAsync(cancellationToken);
+
+        var organizer = await dbContext.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == organizerId, cancellationToken);
+        if (organizer is not null) await auditLogger.LogAsync(AuditEntries.SurveyCreated(organizer, survey));
 
         return Result<CreateSurveyResponse>.Success(CreateSurveyResponse.FromEntity(survey));
     }

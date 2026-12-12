@@ -9,6 +9,8 @@ public static class Policies
     public const string ViewUsers = "users.view";
     public const string ManageUserRoles = "users.manage-roles";
 
+    public const string ViewAuditLogs = "audit-logs.view";
+
     public const string ViewSurveys = "surveys.view";
     public const string CreateSurveys = "surveys.create";
     public const string ManageSurveys = "surveys.manage";
