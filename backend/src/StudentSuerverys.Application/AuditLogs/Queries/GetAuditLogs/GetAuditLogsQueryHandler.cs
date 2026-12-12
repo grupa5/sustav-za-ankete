@@ -6,15 +6,13 @@ using StudentSurveys.Core.Enums;
 
 namespace StudentSuerverys.Application.AuditLogs.Queries.GetAuditLogs;
 
-public sealed class GetAuditLogsQueryHandler(IDbContext dbContext)
-    : IQueryHandler<GetAuditLogsQuery, Result<GetAuditLogsResponse>>
+public sealed class GetAuditLogsQueryHandler(IDbContext dbContext) : IQueryHandler<GetAuditLogsQuery, Result<GetAuditLogsResponse>>
 {
     public async ValueTask<Result<GetAuditLogsResponse>> Handle(GetAuditLogsQuery query, CancellationToken cancellationToken)
     {
         var logs = dbContext.AuditLogs.AsNoTracking();
 
-        if (query.UserId is { } userId)
-            logs = logs.Where(l => l.ActorId == userId || l.TargetId == userId);
+        if (query.UserId is { } userId) logs = logs.Where(l => l.ActorId == userId || l.TargetId == userId);
 
         if (query.Action is not null)
         {

@@ -3,10 +3,6 @@ using StudentSurveys.Core.Enums;
 
 namespace StudentSuerverys.Application.AuditLogs;
 
-/// <summary>
-/// Builds audit entries with descriptions written for administrators, not developers:
-/// plain Croatian sentences without IDs, codes or technical details.
-/// </summary>
 public static class AuditEntries
 {
     public const string UnknownUserName = "Nepoznat korisnik";
