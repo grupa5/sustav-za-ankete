@@ -73,7 +73,6 @@ public sealed class AuditLogWriterTests : IAsyncDisposable
             await _queue.LogAsync(Entry(i));
         }
 
-        // Stopping right after starting: the writer has to drain the queue before it exits.
         await _writer.StartAsync(CancellationToken.None);
         await _writer.StopAsync(CancellationToken.None);
 

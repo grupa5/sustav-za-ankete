@@ -6,10 +6,6 @@ using StudentSurveys.Core.Entities;
 
 namespace StudentSurveys.Infrastructure.Auditing;
 
-/// <summary>
-/// In-memory queue between the request that records an entry and <see cref="AuditLogWriter"/>, which saves it.
-/// Recording costs one allocation and a channel write, so auditing adds next to nothing to request time (SCRUM-628).
-/// </summary>
 public sealed class AuditLogQueue : IAuditLogger
 {
     private readonly Channel<AuditLog> _channel;
@@ -20,7 +16,6 @@ public sealed class AuditLogQueue : IAuditLogger
         _timeProvider = timeProvider;
         _channel = Channel.CreateBounded<AuditLog>(new BoundedChannelOptions(options.Value.QueueCapacity)
         {
-            // The writer's loop and its final drain on shutdown may both read.
             SingleReader = false,
             FullMode = BoundedChannelFullMode.Wait,
         });

@@ -51,8 +51,6 @@ namespace StudentSurveys.Infrastructure.Persistence.Migrations
                 table: "audit_logs",
                 column: "TargetId");
 
-            // Audit entries are append-only (SCRUM-627): the database itself rejects UPDATE, DELETE and TRUNCATE,
-            // so not even a bug or a manual query through the application's connection can alter the trail.
             migrationBuilder.Sql("""
                 CREATE FUNCTION audit_logs_reject_change() RETURNS trigger
                 LANGUAGE plpgsql AS $$

@@ -11,7 +11,6 @@ using StudentSurveys.UnitTests.TestSupport;
 
 namespace StudentSurveys.UnitTests.Application.AuditLogs;
 
-/// <summary>Each audited action records exactly one readable entry, and only when something actually happened.</summary>
 public class AuditedActionsTests : IDisposable
 {
     private readonly HandlerTestContext _context = new();

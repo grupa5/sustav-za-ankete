@@ -75,7 +75,6 @@ public class GetAuditLogsQueryHandlerTests : IDisposable
     {
         await SeedDefaultAsync();
 
-        // 10.12. 00:00–24:00 in Zagreb (UTC+1) is 09.12. 23:00 – 10.12. 23:00 UTC.
         var zagreb = TimeSpan.FromHours(1);
         var result = await Handler().Handle(
             new GetAuditLogsQuery(

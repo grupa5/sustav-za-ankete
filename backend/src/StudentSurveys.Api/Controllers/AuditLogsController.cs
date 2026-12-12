@@ -11,7 +11,6 @@ namespace StudentSurveys.Api.Controllers;
 [Produces("application/json")]
 public sealed class AuditLogsController(ISender sender) : ControllerBase
 {
-    /// <summary>The audit trail, newest first, filtered by user, action and period.</summary>
     [HttpGet]
     [HasPermission(Policies.ViewAuditLogs)]
     [ProducesResponseType<GetAuditLogsResponse>(StatusCodes.Status200OK)]

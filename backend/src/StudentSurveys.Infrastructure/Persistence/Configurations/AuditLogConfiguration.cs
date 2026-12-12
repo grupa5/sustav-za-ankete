@@ -37,8 +37,6 @@ public class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
         builder.Property(l => l.Description)
             .HasMaxLength(AuditLogRules.DescriptionMaxLength)
             .IsRequired();
-
-        // No foreign keys to users/surveys on purpose: an audit entry must outlive whatever it describes.
     }
 }
 

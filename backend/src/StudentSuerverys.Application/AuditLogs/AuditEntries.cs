@@ -74,7 +74,6 @@ public static class AuditEntries
         _ => status.ToString(),
     };
 
-    // Croatian plural: 1 pitanje, 2–4 pitanja, 5+ pitanja (11–14 pitanja).
     private static string QuestionCount(int count)
     {
         var lastTwo = count % 100;

@@ -115,10 +115,6 @@ public class AuditLogsEndpointsTests(ApiFactory factory, ITestOutputHelper outpu
         Assert.Equal(1, await CountAsync(marker));
     }
 
-    /// <summary>
-    /// SCRUM-628: a burst of entries must not slow down requests. Recording only queues the entry, so even
-    /// thousands of them take a few milliseconds of request time; the background writer saves them in batches.
-    /// </summary>
     [Fact]
     public async Task Burst_of_entries_is_queued_quickly_and_fully_saved()
     {

@@ -7,10 +7,6 @@ using StudentSurveys.Infrastructure.Persistence;
 
 namespace StudentSurveys.Infrastructure.Auditing;
 
-/// <summary>
-/// Saves queued audit entries in batches on a single background task, so a burst of requests turns into a few
-/// INSERTs instead of one per request. Whatever is still queued when the application stops is written before exit.
-/// </summary>
 public sealed class AuditLogWriter(
     AuditLogQueue queue,
     IServiceScopeFactory scopeFactory,
@@ -40,7 +36,6 @@ public sealed class AuditLogWriter(
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
-            // Application is stopping; StopAsync writes what is left.
         }
     }
 
@@ -48,8 +43,6 @@ public sealed class AuditLogWriter(
     {
         await base.StopAsync(cancellationToken);
 
-        // Done here rather than at the end of ExecuteAsync: if the application stops before ExecuteAsync got to
-        // run, it never runs at all, and the entries queued so far would be lost.
         var batch = new List<AuditLog>(_batchSize);
 
         while (queue.Reader.TryRead(out var log))
