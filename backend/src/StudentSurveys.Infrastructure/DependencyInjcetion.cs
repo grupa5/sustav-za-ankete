@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using StudentSuerverys.Application.Common.Interfaces;
+using StudentSurveys.Infrastructure.Auditing;
 using StudentSurveys.Infrastructure.Authentication;
 using StudentSurveys.Infrastructure.Persistence;
 using StudentSurveys.Infrastructure.Persistence.Seeding;
@@ -38,6 +39,15 @@ public static class DependencyInjcetion
             .Bind(configuration.GetSection(SeedOptions.SectionName));
 
         services.AddScoped<DatabaseSeeder>();
+
+        services.AddOptions<AuditLogOptions>()
+            .Bind(configuration.GetSection(AuditLogOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddSingleton<AuditLogQueue>();
+        services.AddSingleton<IAuditLogger>(sp => sp.GetRequiredService<AuditLogQueue>());
+        services.AddHostedService<AuditLogWriter>();
 
         return services;
     }

@@ -13,7 +13,7 @@ public class LoginCommandHandlerTests : IDisposable
 
     public LoginCommandHandlerTests()
     {
-        _handler = new LoginCommandHandler(_context.Db, _context.Passwords, _context.Issuer, _context.Time);
+        _handler = new LoginCommandHandler(_context.Db, _context.Passwords, _context.Issuer, _context.Time, _context.Audit);
     }
 
     private Task<StudentSuerverys.Application.Common.Results.Result<LoginResponse>> Login(string password, string email = "ana.anic@algebra.hr") =>

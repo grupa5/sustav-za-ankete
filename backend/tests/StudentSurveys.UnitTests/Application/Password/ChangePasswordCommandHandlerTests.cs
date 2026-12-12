@@ -19,7 +19,7 @@ public class ChangePasswordCommandHandlerTests : IDisposable
         Guid? userId,
         IPasswordService? passwords = null,
         Guid? sessionId = null) =>
-        new(_context.Db, new FakeCurrentUser(userId, sessionId), passwords ?? _context.Passwords, _context.Time);
+        new(_context.Db, new FakeCurrentUser(userId, sessionId), passwords ?? _context.Passwords, _context.Time, _context.Audit);
 
     private RefreshToken Token(Guid userId, Guid sessionId, string hash) =>
         RefreshToken.Issue(userId, sessionId, hash, _context.Now.AddDays(7), _context.Now);

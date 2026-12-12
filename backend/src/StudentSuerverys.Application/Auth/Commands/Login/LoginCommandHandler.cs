@@ -1,5 +1,6 @@
 using Mediator;
 using Microsoft.EntityFrameworkCore;
+using StudentSuerverys.Application.AuditLogs;
 using StudentSuerverys.Application.Auth.Common;
 using StudentSuerverys.Application.Common.Interfaces;
 using StudentSuerverys.Application.Common.Results;
@@ -10,7 +11,8 @@ public sealed class LoginCommandHandler(
     IDbContext dbContext,
     IPasswordService passwordService,
     AuthTokenIssuer tokenIssuer,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    IAuditLogger auditLogger)
     : ICommandHandler<LoginCommand, Result<LoginResponse>>
 {
     public async ValueTask<Result<LoginResponse>> Handle(LoginCommand command, CancellationToken cancellationToken)
@@ -20,7 +22,11 @@ public sealed class LoginCommandHandler(
 
         var user = await dbContext.Users.SingleOrDefaultAsync(u => u.Email == email, cancellationToken);
 
-        if (user is null) return Result<LoginResponse>.Failure(AuthErrors.InvalidCredentials);
+        if (user is null)
+        {
+            await auditLogger.LogAsync(AuditEntries.LoginFailedUnknownEmail(email));
+            return Result<LoginResponse>.Failure(AuthErrors.InvalidCredentials);
+        }
 
         if (user.IsLockedOut(now)) return Result<LoginResponse>.Failure(AuthErrors.AccountLocked(user.LockoutEndsAt!.Value));
 
@@ -31,12 +37,19 @@ public sealed class LoginCommandHandler(
             user.RegisterFailedLogin(now);
             await dbContext.SaveChangesAsync(cancellationToken);
 
-            return user.IsLockedOut(now)
-                ? Result<LoginResponse>.Failure(AuthErrors.AccountLocked(user.LockoutEndsAt!.Value))
-                : Result<LoginResponse>.Failure(AuthErrors.InvalidCredentials);
+            await auditLogger.LogAsync(AuditEntries.LoginFailed(user));
+
+            if (!user.IsLockedOut(now)) return Result<LoginResponse>.Failure(AuthErrors.InvalidCredentials);
+
+            await auditLogger.LogAsync(AuditEntries.AccountLocked(user));
+            return Result<LoginResponse>.Failure(AuthErrors.AccountLocked(user.LockoutEndsAt!.Value));
         }
 
-        if (!user.IsActive) return Result<LoginResponse>.Failure(AuthErrors.AccountDeactivated);
+        if (!user.IsActive)
+        {
+            await auditLogger.LogAsync(AuditEntries.LoginDeniedDeactivated(user));
+            return Result<LoginResponse>.Failure(AuthErrors.AccountDeactivated);
+        }
 
         if (passwordCheck == PasswordCheckResult.SuccessRehashNeeded) user.ChangePasswordHash(passwordService.HashPassword(command.Password));
 
@@ -45,6 +58,8 @@ public sealed class LoginCommandHandler(
         var tokens = tokenIssuer.Issue(user, sessionId: Guid.CreateVersion7(), now);
 
         await dbContext.SaveChangesAsync(cancellationToken);
+
+        await auditLogger.LogAsync(AuditEntries.LoginSucceeded(user));
 
         return Result<LoginResponse>.Success(LoginResponse.From(tokens));
     }

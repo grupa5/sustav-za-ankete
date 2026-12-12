@@ -13,7 +13,7 @@ public class RegisterCommandHandlerTests : IDisposable
 
     public RegisterCommandHandlerTests()
     {
-        _handler = new RegisterCommandHandler(_context.Db, _context.Passwords);
+        _handler = new RegisterCommandHandler(_context.Db, _context.Passwords, _context.Audit);
     }
 
     private static RegisterCommand Command(

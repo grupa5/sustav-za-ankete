@@ -1,5 +1,6 @@
 using Mediator;
 using Microsoft.EntityFrameworkCore;
+using StudentSuerverys.Application.AuditLogs;
 using StudentSuerverys.Application.Auth;
 using StudentSuerverys.Application.Common.Interfaces;
 using StudentSuerverys.Application.Common.Results;
@@ -8,12 +9,11 @@ using StudentSurveys.Core.Enums;
 
 namespace StudentSuerverys.Application.Users.Commands.ChangeUserRole;
 
-public sealed class ChangeUserRoleCommandHandler(IDbContext dbContext, ICurrentUser currentUser) : ICommandHandler<ChangeUserRoleCommand, Result<UserResponse>>
+public sealed class ChangeUserRoleCommandHandler(IDbContext dbContext, ICurrentUser currentUser, IAuditLogger auditLogger) : ICommandHandler<ChangeUserRoleCommand, Result<UserResponse>>
 {
     public async ValueTask<Result<UserResponse>> Handle(ChangeUserRoleCommand command, CancellationToken cancellationToken)
     {
         if (currentUser.UserId is not { } currentUserId) return Result<UserResponse>.Failure(AuthErrors.NotAuthenticated);
-
 
         if (command.UserId == currentUserId) return Result<UserResponse>.Failure(UserErrors.CannotChangeOwnRole);
 
@@ -27,8 +27,15 @@ public sealed class ChangeUserRoleCommandHandler(IDbContext dbContext, ICurrentU
 
         if (user.Role != role)
         {
+            var admin = await dbContext.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == currentUserId, cancellationToken);
+
+            if (admin is null) return Result<UserResponse>.Failure(AuthErrors.NotAuthenticated);
+
+            var previousRole = user.Role;
             user.ChangeRole(role);
             await dbContext.SaveChangesAsync(cancellationToken);
+
+            await auditLogger.LogAsync(AuditEntries.UserRoleChanged(admin, user, previousRole, role));
         }
 
         return Result<UserResponse>.Success(UserResponse.FromEntity(user));
