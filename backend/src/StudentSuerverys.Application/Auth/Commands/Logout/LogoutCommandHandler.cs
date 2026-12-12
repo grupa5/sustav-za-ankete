@@ -1,5 +1,6 @@
 using Mediator;
 using Microsoft.EntityFrameworkCore;
+using StudentSuerverys.Application.AuditLogs;
 using StudentSuerverys.Application.Common.Interfaces;
 using StudentSuerverys.Application.Common.Results;
 
@@ -8,24 +9,25 @@ namespace StudentSuerverys.Application.Auth.Commands.Logout;
 public sealed class LogoutCommandHandler(
     IDbContext dbContext,
     ITokenService tokenService,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    IAuditLogger auditLogger)
     : ICommandHandler<LogoutCommand, Result<LogoutResponse>>
 {
     public async ValueTask<Result<LogoutResponse>> Handle(LogoutCommand command, CancellationToken cancellationToken)
     {
         var tokenHash = tokenService.HashRefreshToken(command.RefreshToken);
 
-        var sessionId = await dbContext.RefreshTokens
+        var session = await dbContext.RefreshTokens
             .Where(t => t.TokenHash == tokenHash)
-            .Select(t => (Guid?)t.SessionId)
+            .Select(t => new { t.SessionId, t.UserId, t.User.FirstName, t.User.LastName, t.User.Email })
             .SingleOrDefaultAsync(cancellationToken);
 
-        if (sessionId is null) return Result<LogoutResponse>.Success(new LogoutResponse());
+        if (session is null) return Result<LogoutResponse>.Success(new LogoutResponse());
 
         var now = timeProvider.GetUtcNow().UtcDateTime;
 
         var activeTokens = await dbContext.RefreshTokens
-            .Where(t => t.SessionId == sessionId && t.RevokedAt == null)
+            .Where(t => t.SessionId == session.SessionId && t.RevokedAt == null)
             .ToListAsync(cancellationToken);
 
         foreach (var token in activeTokens)
@@ -34,6 +36,14 @@ public sealed class LogoutCommandHandler(
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
+
+        if (activeTokens.Count > 0)
+        {
+            await auditLogger.LogAsync(AuditEntries.LoggedOut(
+                session.UserId,
+                AuditEntries.FullName(session.FirstName, session.LastName, session.Email),
+                session.Email));
+        }
 
         return Result<LogoutResponse>.Success(new LogoutResponse());
     }

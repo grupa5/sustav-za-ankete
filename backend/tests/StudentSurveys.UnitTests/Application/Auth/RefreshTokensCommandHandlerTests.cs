@@ -19,7 +19,7 @@ public class RefreshTokensCommandHandlerTests : IDisposable
     private async Task<string> LoginAsync()
     {
         await _context.SeedAsync(TestUsers.Student());
-        var login = new LoginCommandHandler(_context.Db, _context.Passwords, _context.Issuer, _context.Time);
+        var login = new LoginCommandHandler(_context.Db, _context.Passwords, _context.Issuer, _context.Time, _context.Audit);
         var result = await login.Handle(new LoginCommand("ana.anic@algebra.hr", TestUsers.Password), CancellationToken.None);
         _context.Db.ChangeTracker.Clear();
         return result.Value.RefreshToken;

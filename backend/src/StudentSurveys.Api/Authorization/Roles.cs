@@ -16,6 +16,8 @@ public static class Roles
             [Policies.ViewUsers] = [UserRole.Admin],
             [Policies.ManageUserRoles] = [UserRole.Admin],
 
+            [Policies.ViewAuditLogs] = [UserRole.Admin],
+
             [Policies.ViewSurveys] = AllRoles,
             [Policies.CreateSurveys] = [UserRole.StudentAssociationMember, UserRole.Admin],
             [Policies.ManageSurveys] = [UserRole.StudentAssociationMember, UserRole.Admin],

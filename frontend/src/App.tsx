@@ -1,8 +1,10 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { viewAuditLogsPermission } from './api/auditLogs'
 import { changeOwnPasswordPermission } from './api/password'
 import { createSurveysPermission } from './api/surveys'
 import { permissions } from './api/users'
 import { PermissionRoute, ProtectedRoute, PublicOnlyRoute } from './auth/routes'
+import { AuditLogPage } from './pages/AuditLogPage'
 import { ChangePasswordPage } from './pages/ChangePasswordPage'
 import { CreateSurveyPage } from './pages/CreateSurveyPage'
 import { HomePage } from './pages/HomePage'
@@ -28,6 +30,9 @@ function App() {
         </Route>
         <Route element={<PermissionRoute permission={permissions.manageUserRoles} />}>
           <Route path="/users" element={<UsersPage />} />
+        </Route>
+        <Route element={<PermissionRoute permission={viewAuditLogsPermission} />}>
+          <Route path="/audit-log" element={<AuditLogPage />} />
         </Route>
         <Route element={<PermissionRoute permission={createSurveysPermission} />}>
           <Route path="/surveys/new" element={<CreateSurveyPage />} />

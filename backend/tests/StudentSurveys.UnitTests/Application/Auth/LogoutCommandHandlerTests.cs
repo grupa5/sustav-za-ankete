@@ -12,14 +12,14 @@ public class LogoutCommandHandlerTests : IDisposable
 
     public LogoutCommandHandlerTests()
     {
-        _handler = new LogoutCommandHandler(_context.Db, _context.Tokens, _context.Time);
+        _handler = new LogoutCommandHandler(_context.Db, _context.Tokens, _context.Time, _context.Audit);
     }
 
     [Fact]
     public async Task Logout_revokes_the_session()
     {
         await _context.SeedAsync(TestUsers.Student());
-        var login = new LoginCommandHandler(_context.Db, _context.Passwords, _context.Issuer, _context.Time);
+        var login = new LoginCommandHandler(_context.Db, _context.Passwords, _context.Issuer, _context.Time, _context.Audit);
         var tokens = (await login.Handle(new LoginCommand("ana.anic@algebra.hr", TestUsers.Password), CancellationToken.None)).Value;
         _context.Db.ChangeTracker.Clear();
 
@@ -33,7 +33,7 @@ public class LogoutCommandHandlerTests : IDisposable
     public async Task Logout_twice_succeeds()
     {
         await _context.SeedAsync(TestUsers.Student());
-        var login = new LoginCommandHandler(_context.Db, _context.Passwords, _context.Issuer, _context.Time);
+        var login = new LoginCommandHandler(_context.Db, _context.Passwords, _context.Issuer, _context.Time, _context.Audit);
         var tokens = (await login.Handle(new LoginCommand("ana.anic@algebra.hr", TestUsers.Password), CancellationToken.None)).Value;
 
         await _handler.Handle(new LogoutCommand(tokens.RefreshToken), CancellationToken.None);
@@ -54,7 +54,7 @@ public class LogoutCommandHandlerTests : IDisposable
     public async Task Logout_does_not_affect_other_sessions()
     {
         await _context.SeedAsync(TestUsers.Student());
-        var login = new LoginCommandHandler(_context.Db, _context.Passwords, _context.Issuer, _context.Time);
+        var login = new LoginCommandHandler(_context.Db, _context.Passwords, _context.Issuer, _context.Time, _context.Audit);
         var first = (await login.Handle(new LoginCommand("ana.anic@algebra.hr", TestUsers.Password), CancellationToken.None)).Value;
         await login.Handle(new LoginCommand("ana.anic@algebra.hr", TestUsers.Password), CancellationToken.None);
         _context.Db.ChangeTracker.Clear();

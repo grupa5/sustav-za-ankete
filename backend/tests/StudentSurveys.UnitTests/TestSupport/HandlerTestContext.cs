@@ -39,6 +39,8 @@ public sealed class HandlerTestContext : IDisposable
 
     public FakePasswordService Passwords { get; } = new();
 
+    public FakeAuditLogger Audit { get; } = new();
+
     public JwtTokenService Tokens { get; }
 
     public AuthTokenIssuer Issuer { get; }

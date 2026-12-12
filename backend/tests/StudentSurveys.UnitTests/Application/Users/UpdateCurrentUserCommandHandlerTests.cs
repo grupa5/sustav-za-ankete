@@ -10,7 +10,7 @@ public class UpdateCurrentUserCommandHandlerTests : IDisposable
     private readonly HandlerTestContext _context = new();
 
     private UpdateCurrentUserCommandHandler Handler(Guid? userId) =>
-        new(_context.Db, new FakeCurrentUser(userId));
+        new(_context.Db, new FakeCurrentUser(userId), _context.Audit);
 
     [Fact]
     public async Task Updates_name_and_username_and_keeps_other_data()

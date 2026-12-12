@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import { viewAuditLogsPermission } from '../api/auditLogs'
 import { changeOwnPasswordPermission } from '../api/password'
 import { createSurveysPermission } from '../api/surveys'
 import { permissions, roleLabels } from '../api/users'
@@ -30,6 +31,7 @@ export function Header() {
             {granted.includes(permissions.editOwnProfile) && <NavLink to="/profile">Moj profil</NavLink>}
             {granted.includes(changeOwnPasswordPermission) && <NavLink to="/change-password">Promjena lozinke</NavLink>}
             {granted.includes(permissions.manageUserRoles) && <NavLink to="/users">Korisnici</NavLink>}
+            {granted.includes(viewAuditLogsPermission) && <NavLink to="/audit-log">Zapisnik aktivnosti</NavLink>}
             {granted.includes(createSurveysPermission) && <NavLink to="/surveys/new">Nova anketa</NavLink>}
           </nav>
         )}
