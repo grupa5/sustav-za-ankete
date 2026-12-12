@@ -4,11 +4,6 @@ using StudentSurveys.Core.Enums;
 
 namespace StudentSurveys.Core.Entities;
 
-/// <summary>
-/// One entry of the audit trail (who did what, when). Entries are append-only: once written they are never
-/// changed or deleted, which is enforced by the DbContext and by a database trigger.
-/// Names are copied at the time of the action so the entry stays accurate if the user later changes them.
-/// </summary>
 public class AuditLog
 {
     private AuditLog()
@@ -54,10 +49,7 @@ public class AuditLog
             Description = Truncate(Guard.NotEmpty(description, nameof(Description)), AuditLogRules.DescriptionMaxLength),
         };
 
-    private static string? TruncateOrNull(string? value, int max) =>
-        string.IsNullOrWhiteSpace(value) ? null : Truncate(value.Trim(), max);
-
-    // Values come from user input (e.g. an e-mail typed at login), so they are shortened instead of rejected:
-    // an audit entry must never be lost because of its length.
+    private static string? TruncateOrNull(string? value, int max) => string.IsNullOrWhiteSpace(value) ? null : Truncate(value.Trim(), max);
+    
     private static string Truncate(string value, int max) => value.Length <= max ? value : value[..(max - 1)] + "…";
 }
