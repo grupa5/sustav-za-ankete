@@ -8,6 +8,7 @@ public static class Policies
 
     public const string ViewUsers = "users.view";
     public const string ManageUserRoles = "users.manage-roles";
+    public const string ImportUsers = "users.import";
 
     public const string ViewAuditLogs = "audit-logs.view";
 

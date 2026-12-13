@@ -15,6 +15,7 @@ public static class Roles
 
             [Policies.ViewUsers] = [UserRole.Admin],
             [Policies.ManageUserRoles] = [UserRole.Admin],
+            [Policies.ImportUsers] = [UserRole.Admin],
 
             [Policies.ViewAuditLogs] = [UserRole.Admin],
 

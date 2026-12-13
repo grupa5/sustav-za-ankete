@@ -21,4 +21,6 @@ public enum AuditAction
     UserRoleChanged = 9,
 
     SurveyCreated = 10,
+
+    UserImported = 11,
 }

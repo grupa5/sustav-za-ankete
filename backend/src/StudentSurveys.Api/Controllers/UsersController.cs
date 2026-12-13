@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using StudentSurveys.Api.Authorization;
 using StudentSurveys.Api.Common;
 using StudentSuerverys.Application.Users.Commands.ChangeUserRole;
+using StudentSuerverys.Application.Users.Commands.ImportUsers;
 using StudentSuerverys.Application.Users.Commands.UpdateCurrentUser;
 using StudentSuerverys.Application.Users.Common;
 using StudentSuerverys.Application.Users.Queries.GetCurrentUser;
@@ -58,6 +59,18 @@ public sealed class UsersController(ISender sender) : ControllerBase
     public async Task<IActionResult> ChangeRole(Guid id, ChangeUserRoleRequest request, CancellationToken cancellationToken)
     {
         var result = await sender.Send(request.ToCommand(id), cancellationToken);
+        return result.ToActionResult(this, Ok);
+    }
+
+    [HttpPost("import")]
+    [HasPermission(Policies.ImportUsers)]
+    [ProducesResponseType<ImportUsersResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> Import(ImportUsersCommand command, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(command, cancellationToken);
         return result.ToActionResult(this, Ok);
     }
 }

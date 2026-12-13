@@ -29,6 +29,7 @@ Projekt Grupe 5 iz kolegija Programsko inženjerstvo.
 10. [API](#10-api)
 11. [Česti problemi](#11-česti-problemi)
 12. [Način rada (Git, Jira, PR)](#12-način-rada-git-jira-pr)
+13. [Oblikovni obrasci](#13-oblikovni-obrasci)
 
 ---
 
@@ -258,6 +259,7 @@ Sve greške vraćaju se kao ProblemDetails: `title` (poruka na hrvatskom) i `cod
 | PUT | `/api/users/me` | `firstName, lastName, username` (Bearer token) | `200` korisnik · `400` · `401` · `409` korisničko ime zauzeto |
 | GET | `/api/users` | – (Bearer token, Admin) | `200` · `401` · `403` |
 | PUT | `/api/users/{id}/role` | `role` (Bearer token, Admin) | `200` korisnik · `400` nepoznata uloga ili korisnik bez JMBAG-a · `401` · `403` (i za vlastitu ulogu) · `404` |
+| POST | `/api/users/import` | `content` – tekst CSV datoteke (Bearer token, Admin) | `200` sažetak uvoza (uvezeni s privremenim lozinkama, odbijeni s brojem retka i razlogom) · `400` prazna datoteka ili nedostaju stupci · `401` · `403` |
 
 Pravila: lozinka 5–128 znakova, korisničko ime 3–50 znakova (slova, brojke, `. _ -`), JMBAG točno 10 znamenki, email jedinstven (velika i mala slova se ne razlikuju).
 Uloge: `Student`, `StudentAssociationMember`, `Admin`. Nova uloga vrijedi od sljedećeg access tokena (prijava ili refresh, najkasnije za 15 min). Admin ne može promijeniti vlastitu ulogu, a korisnik bez JMBAG-a može biti samo admin.
@@ -289,3 +291,13 @@ Na profilu se mijenjaju samo ime, prezime i korisničko ime. Email i JMBAG su fi
 - Prije PR-a lokalno moraju prolaziti `dotnet test backend/StudentSurveys.slnx`, `npm test`, `npm run lint` i `npm run build`.
 
 U Sprintu 2 vlastitu prijavu zamjenjuje **Keycloak** (SCRUM-644).
+
+## 13. Oblikovni obrasci
+
+**Uvoz korisnika iz CSV-a (SCRUM-561)** – administrator na stranici „Uvoz korisnika” učita CSV sa stupcima `email, ime, prezime, jmbag, uloga`. Svaki ispravan redak postaje korisnik s privremenom lozinkom, a neispravni redovi se odbijaju s brojem retka i razlogom.
+
+| Obrazac | Klasa | Problem koji rješava |
+|---|---|---|
+| Adapter (strukturni) | `Infrastructure/Import/CsvUserImportReader` | Ugrađeni .NET `TextFieldParser` vraća retke kao nizove teksta, a uloge su u datoteci napisane hrvatski („Organizator”). Adapter to prevodi u naše `UserImportRow` objekte, pa ostatak koda ne zna ništa o CSV-u. |
+| Builder (kreacijski) | `Application/Users/Import/UserImportReportBuilder` | Sažetak uvoza nastaje redak po redak (`AddImported`, `AddRejected`), a `Build()` na kraju daje gotov, sortiran sažetak. |
+| Observer (ponašajni) | `Application/Users/Import/UserImportNotifier`, `IUserImportObserver` | Handler samo objavi „redak uvezen” ili „redak odbijen”. Pretplatnici reagiraju: sažetak (builder) i zapisnik aktivnosti (`AuditUserImportObserver`). Nova reakcija ne mijenja kod uvoza. |
