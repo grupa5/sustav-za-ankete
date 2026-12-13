@@ -11,6 +11,7 @@ export type AuditAction =
   | 'ProfileUpdated'
   | 'PasswordChanged'
   | 'UserRoleChanged'
+  | 'UserImported'
   | 'SurveyCreated'
 
 export interface AuditLogEntry {
@@ -88,6 +89,7 @@ export const auditActions: Record<AuditAction, { label: string; tone: AuditTone 
   ProfileUpdated: { label: 'Izmjena profila', tone: 'neutral' },
   PasswordChanged: { label: 'Promjena lozinke', tone: 'neutral' },
   UserRoleChanged: { label: 'Promjena uloge', tone: 'admin' },
+  UserImported: { label: 'Uvoz korisnika', tone: 'admin' },
   SurveyCreated: { label: 'Nova anketa', tone: 'neutral' },
 }
 
@@ -98,7 +100,7 @@ export const auditActionGroups: { label: string; actions: AuditAction[] }[] = [
   },
   {
     label: 'Korisnički računi',
-    actions: ['UserRegistered', 'ProfileUpdated', 'PasswordChanged', 'UserRoleChanged'],
+    actions: ['UserRegistered', 'ProfileUpdated', 'PasswordChanged', 'UserRoleChanged', 'UserImported'],
   },
   { label: 'Ankete', actions: ['SurveyCreated'] },
 ]

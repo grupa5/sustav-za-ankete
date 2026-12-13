@@ -23,6 +23,30 @@ export interface UsersResponse {
   users: User[]
 }
 
+export interface ImportedUser {
+  line: number
+  id: string
+  email: string
+  username: string
+  firstName: string
+  lastName: string
+  role: UserRole
+  temporaryPassword: string
+}
+
+export interface RejectedImportRow {
+  line: number
+  email: string
+  reason: string
+}
+
+export interface ImportUsersResponse {
+  importedCount: number
+  rejectedCount: number
+  imported: ImportedUser[]
+  rejected: RejectedImportRow[]
+}
+
 export interface UpdateProfileRequest {
   firstName: string
   lastName: string
@@ -39,6 +63,9 @@ export const usersApi = {
 
   changeRole: (accessToken: string, userId: string, role: UserRole) =>
     apiRequest<User>(`/api/users/${encodeURIComponent(userId)}/role`, { method: 'PUT', body: { role }, accessToken }),
+
+  importUsers: (accessToken: string, content: string) =>
+    apiRequest<ImportUsersResponse>('/api/users/import', { method: 'POST', body: { content }, accessToken }),
 }
 
 export const roleLabels: Record<UserRole, string> = {
@@ -54,4 +81,5 @@ export const permissions = {
   editOwnProfile: 'profile.edit-own',
   viewUsers: 'users.view',
   manageUserRoles: 'users.manage-roles',
+  importUsers: 'users.import',
 } as const

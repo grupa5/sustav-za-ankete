@@ -8,6 +8,7 @@ import { AuditLogPage } from './pages/AuditLogPage'
 import { ChangePasswordPage } from './pages/ChangePasswordPage'
 import { CreateSurveyPage } from './pages/CreateSurveyPage'
 import { HomePage } from './pages/HomePage'
+import { ImportUsersPage } from './pages/ImportUsersPage'
 import { LoginPage } from './pages/LoginPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -30,6 +31,9 @@ function App() {
         </Route>
         <Route element={<PermissionRoute permission={permissions.manageUserRoles} />}>
           <Route path="/users" element={<UsersPage />} />
+        </Route>
+        <Route element={<PermissionRoute permission={permissions.importUsers} />}>
+          <Route path="/users/import" element={<ImportUsersPage />} />
         </Route>
         <Route element={<PermissionRoute permission={viewAuditLogsPermission} />}>
           <Route path="/audit-log" element={<AuditLogPage />} />
