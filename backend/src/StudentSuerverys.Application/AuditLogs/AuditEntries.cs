@@ -45,6 +45,11 @@ public static class AuditEntries
             $"Promijenjena uloga korisnika: {RoleLabel(from)} → {RoleLabel(to)}.",
             target.Id, FullName(target));
 
+    public static AuditEntry UserImported(User admin, User imported) =>
+        new(AuditAction.UserImported, admin.Id, FullName(admin), admin.Email,
+            $"Uvezen korisnik iz CSV datoteke: {imported.Email} ({RoleLabel(imported.Role)}).",
+            imported.Id, FullName(imported));
+
     public static AuditEntry SurveyCreated(User organizer, Survey survey) =>
         new(AuditAction.SurveyCreated, organizer.Id, FullName(organizer), organizer.Email,
             $"Kreirana anketa „{survey.Title}” ({StatusLabel(survey.Status)}, {QuestionCount(survey.Questions.Count)}).",

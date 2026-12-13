@@ -2,8 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using StudentSuerverys.Application.Common.Interfaces;
+using StudentSuerverys.Application.Users.Import;
 using StudentSurveys.Infrastructure.Auditing;
 using StudentSurveys.Infrastructure.Authentication;
+using StudentSurveys.Infrastructure.Import;
 using StudentSurveys.Infrastructure.Persistence;
 using StudentSurveys.Infrastructure.Persistence.Seeding;
 
@@ -48,6 +50,8 @@ public static class DependencyInjcetion
         services.AddSingleton<AuditLogQueue>();
         services.AddSingleton<IAuditLogger>(sp => sp.GetRequiredService<AuditLogQueue>());
         services.AddHostedService<AuditLogWriter>();
+
+        services.AddSingleton<IUserImportReader, CsvUserImportReader>();
 
         return services;
     }
