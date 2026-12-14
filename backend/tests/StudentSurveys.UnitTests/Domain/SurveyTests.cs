@@ -128,4 +128,43 @@ public class SurveyTests
 
         Assert.Throws<DomainException>(() => Question.Create(1, "Q", QuestionType.MultipleChoice, false, options, null));
     }
+
+    [Theory]
+    [InlineData(SurveyStatus.Draft, true)]
+    [InlineData(SurveyStatus.Template, true)]
+    [InlineData(SurveyStatus.Active, false)]
+    public void Only_draft_and_template_are_editable(SurveyStatus status, bool editable)
+    {
+        Assert.Equal(editable, Create(status: status).IsEditable);
+    }
+
+    [Fact]
+    public void Update_replaces_title_description_status_and_questions()
+    {
+        var survey = Create(questions: 3);
+
+        survey.Update(" Novi ", " Opis ", SurveyStatus.Active, TestSurveys.QuestionEntities(1));
+
+        Assert.Equal("Novi", survey.Title);
+        Assert.Equal("Opis", survey.Description);
+        Assert.Equal(SurveyStatus.Active, survey.Status);
+        Assert.Single(survey.Questions);
+    }
+
+    [Fact]
+    public void Active_survey_cannot_be_updated()
+    {
+        var survey = Create(status: SurveyStatus.Active);
+
+        Assert.Throws<DomainException>(() =>
+            survey.Update("Novi", null, SurveyStatus.Active, TestSurveys.QuestionEntities(1)));
+    }
+
+    [Fact]
+    public void Update_to_active_without_questions_is_rejected()
+    {
+        var survey = Create();
+
+        Assert.Throws<DomainException>(() => survey.Update("Novi", null, SurveyStatus.Active, []));
+    }
 }

@@ -55,6 +55,16 @@ public static class AuditEntries
             $"Kreirana anketa „{survey.Title}” ({StatusLabel(survey.Status)}, {QuestionCount(survey.Questions.Count)}).",
             survey.Id, survey.Title);
 
+    public static AuditEntry SurveyUpdated(User organizer, Survey survey) =>
+        new(AuditAction.SurveyUpdated, organizer.Id, FullName(organizer), organizer.Email,
+            $"Uređena anketa „{survey.Title}” ({StatusLabel(survey.Status)}, {QuestionCount(survey.Questions.Count)}).",
+            survey.Id, survey.Title);
+
+    public static AuditEntry SurveyDuplicated(User organizer, Survey source, Survey copy) =>
+        new(AuditAction.SurveyDuplicated, organizer.Id, FullName(organizer), organizer.Email,
+            $"Duplicirana anketa „{source.Title}” u novi nacrt „{copy.Title}” ({QuestionCount(copy.Questions.Count)}).",
+            copy.Id, copy.Title);
+
     public static string FullName(User user) => FullName(user.FirstName, user.LastName, user.Email);
 
     public static string FullName(string firstName, string lastName, string fallback)
