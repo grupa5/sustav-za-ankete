@@ -283,7 +283,7 @@ function AuditLogResults({ page, filtered, onPageChange, onShowUser }: AuditLogR
                     <td>
                       {entry.description}
                       {/* A survey's title is already in its description, so only affected users are named here. */}
-                      {entry.targetName && entry.action !== 'SurveyCreated' && (
+                      {entry.targetName && !entry.action.startsWith('Survey') && (
                         <div className="sm muted">
                           Odnosi se na:{' '}
                           {entry.targetId ? (

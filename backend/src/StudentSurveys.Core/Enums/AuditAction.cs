@@ -23,4 +23,8 @@ public enum AuditAction
     SurveyCreated = 10,
 
     UserImported = 11,
+
+    SurveyUpdated = 12,
+
+    SurveyDuplicated = 13,
 }

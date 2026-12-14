@@ -37,6 +37,11 @@ export function Header() {
             )}
             {granted.includes(permissions.importUsers) && <NavLink to="/users/import">Uvoz korisnika</NavLink>}
             {granted.includes(viewAuditLogsPermission) && <NavLink to="/audit-log">Zapisnik aktivnosti</NavLink>}
+            {granted.includes(createSurveysPermission) && (
+              <NavLink to="/surveys" end>
+                Moje ankete
+              </NavLink>
+            )}
             {granted.includes(createSurveysPermission) && <NavLink to="/surveys/new">Nova anketa</NavLink>}
           </nav>
         )}

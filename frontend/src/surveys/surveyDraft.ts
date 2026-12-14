@@ -1,5 +1,5 @@
 import type { FieldErrors } from '../api/client'
-import type { CreateSurveyRequest, QuestionType, SurveyStatus } from '../api/surveys'
+import type { CreateSurveyRequest, QuestionType, SurveyResponse, SurveyStatus } from '../api/surveys'
 import { questionTypes, type QuestionDraft, type QuestionTypeDefinition } from './questionTypes'
 import { surveyRules } from './surveyRules'
 
@@ -29,6 +29,23 @@ let lastKey = 0
 const nextKey = () => `q${++lastKey}`
 
 export const emptySurvey = (): SurveyDraft => ({ title: '', description: '', questions: [] })
+
+export function fromSurvey(survey: SurveyResponse): SurveyDraft {
+  return {
+    title: survey.title,
+    description: survey.description ?? '',
+    questions: [...survey.questions]
+      .sort((a, b) => a.order - b.order)
+      .map((q) => ({
+        key: nextKey(),
+        text: q.text,
+        type: q.type,
+        isRequired: q.isRequired,
+        options: [...q.options],
+        scaleMax: q.scaleMax,
+      })),
+  }
+}
 
 export function newQuestion(type: QuestionType, definitions: Definitions = questionTypes): QuestionDraft {
   return { key: nextKey(), text: '', type, isRequired: true, ...definitions[type].initialSettings() }
