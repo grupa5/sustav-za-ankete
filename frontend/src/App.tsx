@@ -7,9 +7,11 @@ import { PermissionRoute, ProtectedRoute, PublicOnlyRoute } from './auth/routes'
 import { AuditLogPage } from './pages/AuditLogPage'
 import { ChangePasswordPage } from './pages/ChangePasswordPage'
 import { CreateSurveyPage } from './pages/CreateSurveyPage'
+import { EditSurveyPage } from './pages/EditSurveyPage'
 import { HomePage } from './pages/HomePage'
 import { ImportUsersPage } from './pages/ImportUsersPage'
 import { LoginPage } from './pages/LoginPage'
+import { MySurveysPage } from './pages/MySurveysPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { RegisterPage } from './pages/RegisterPage'
 import { UsersPage } from './pages/UsersPage'
@@ -39,7 +41,9 @@ function App() {
           <Route path="/audit-log" element={<AuditLogPage />} />
         </Route>
         <Route element={<PermissionRoute permission={createSurveysPermission} />}>
+          <Route path="/surveys" element={<MySurveysPage />} />
           <Route path="/surveys/new" element={<CreateSurveyPage />} />
+          <Route path="/surveys/:id/edit" element={<EditSurveyPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
