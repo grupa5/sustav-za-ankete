@@ -23,6 +23,7 @@ secrets.json
 
 # ---------- Node / React (Vite) ----------
 node_modules/
+coverage/
 dist/
 dist-ssr/
 .vite/

@@ -40,6 +40,25 @@ describe('Change password (SCRUM-519)', () => {
     expect(screen.getByText(/Ana Anić · Student/)).toBeInTheDocument()
   })
 
+  it('shows field errors returned by the server next to the fields', async () => {
+    signInBeforeRender()
+    mockApi({
+      'GET /api/users/me': () => json(200, studentWithPassword),
+      'PUT /api/users/me/password': () =>
+        json(400, {
+          title: 'One or more validation errors occurred.',
+          code: 'Validation.Failed',
+          errors: { NewPassword: ['Lozinka može imati najviše 128 znakova.'] },
+        }),
+    })
+    renderApp('/change-password')
+
+    await fillForm('secret1', 'novaLozinka1', 'novaLozinka1')
+
+    expect(await screen.findByText('Lozinka može imati najviše 128 znakova.')).toBeInTheDocument()
+    expect(screen.getByText('Provjerite označena polja.')).toBeInTheDocument()
+  })
+
   it('opens the page from the header link', async () => {
     signInBeforeRender()
     mockApi({ 'GET /api/users/me': () => json(200, studentWithPassword) })

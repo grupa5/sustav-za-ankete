@@ -51,6 +51,22 @@ public class ImportUsersCommandHandlerTests : IDisposable
     }
 
     [Fact]
+    public async Task Imported_user_in_the_summary_has_the_data_from_the_file()
+    {
+        var report = await ImportAsync("Ana.Anic@algebra.hr,Ana,Anić,0036512345,Organizator");
+
+        var imported = Assert.Single(report.Imported);
+        var stored = _context.Db.Users.Single(u => u.Email == "ana.anic@algebra.hr");
+        Assert.Equal(2, imported.Line);
+        Assert.Equal(stored.Id, imported.Id);
+        Assert.Equal("ana.anic@algebra.hr", imported.Email);
+        Assert.Equal("ana.anic", imported.Username);
+        Assert.Equal("Ana", imported.FirstName);
+        Assert.Equal("Anić", imported.LastName);
+        Assert.Equal("StudentAssociationMember", imported.Role);
+    }
+
+    [Fact]
     public async Task Imported_user_can_sign_in_with_the_temporary_password()
     {
         var report = await ImportAsync("ana.anic@algebra.hr,Ana,Anić,0036512345,Student");
